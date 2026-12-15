@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    color: #4a2e1b;
+    overflow-x: hidden;
+    user-select: none;
+  }
+}
+
+/* Cartoon outline text helpers */
+.text-stroke-brown {
+  -webkit-text-stroke: 2px #5a3418;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #5a3418;
+}
+
+.text-stroke-brown-sm {
+  -webkit-text-stroke: 1.4px #5a3418;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #5a3418;
+}
+
+.text-stroke-brown-lg {
+  -webkit-text-stroke: 3px #5a3418;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #5a3418;
+}
+
+.text-stroke-dark {
+  -webkit-text-stroke: 1.5px #4a2e1b;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(74, 46, 27, 0.35);
+}
+
+/* Selected hero card golden rainbow glow */
+.hero-selected-glow {
+  box-shadow:
+    0 0 0 4px #fff7b2,
+    0 0 24px 6px rgba(255, 211, 77, 0.85),
+    0 0 42px 8px rgba(173, 216, 255, 0.65),
+    0 10px 0 #c97a16;
+}
+
+.hero-card-shadow {
+  box-shadow: 0 8px 0 rgba(90, 52, 24, 0.25), 0 12px 24px rgba(90, 52, 24, 0.14);
+}
+
+/* Gentle sprite idle & battle animations */
+@keyframes floatIdle {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-7px) scale(1.02); }
+}
+
+@keyframes floatCloud {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(10px); }
+}
+
+@keyframes dashRight {
+  0% { transform: translateX(0) scale(1) rotate(0deg); }
+  35% { transform: translateX(105px) scale(1.16) rotate(8deg); }
+  55% { transform: translateX(92px) scale(1.12) rotate(5deg); }
+  100% { transform: translateX(0) scale(1) rotate(0deg); }
+}
+
+@keyframes dashLeft {
+  0% { transform: translateX(0) scale(1) rotate(0deg); }
+  35% { transform: translateX(-105px) scale(1.16) rotate(-8deg); }
+  55% { transform: translateX(-92px) scale(1.12) rotate(-5deg); }
+  100% { transform: translateX(0) scale(1) rotate(0deg); }
+}
+
+@keyframes hitRecoil {
+  0% { transform: translateX(0) scale(1); filter: brightness(1); }
+  25% { transform: translateX(20px) scale(0.92) rotate(8deg); filter: brightness(1.45) saturate(1.4); }
+  55% { transform: translateX(-10px) scale(0.97) rotate(-4deg); filter: brightness(1.2); }
+  100% { transform: translateX(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes hitRecoilLeft {
+  0% { transform: translateX(0) scale(1); filter: brightness(1); }
+  25% { transform: translateX(-20px) scale(0.92) rotate(-8deg); filter: brightness(1.45) saturate(1.4); }
+  55% { transform: translateX(10px) scale(0.97) rotate(4deg); filter: brightness(1.2); }
+  100% { transform: translateX(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes poofPop {
+  0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+  30% { transform: scale(1.18) rotate(3deg); opacity: 1; }
+  75% { transform: scale(1.02) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(1.3) rotate(5deg); opacity: 0; }
+}
+
+@keyframes damageFloat {
+  0% { transform: translateY(8px) scale(0.6); opacity: 0; }
+  25% { transform: translateY(-10px) scale(1.15); opacity: 1; }
+  80% { transform: translateY(-34px) scale(1); opacity: 1; }
+  100% { transform: translateY(-50px) scale(0.9); opacity: 0; }
+}
+
+@keyframes slotPop {
+  0% { transform: scale(0.75); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+@keyframes stageShakeHeavy {
+  0%, 100% { transform: translate(0, 0); }
+  18% { transform: translate(-7px, -4px); }
+  36% { transform: translate(7px, 4px); }
+  54% { transform: translate(-5px, 3px); }
+  72% { transform: translate(5px, -3px); }
+  88% { transform: translate(-2px, 1px); }
+}
+
+@keyframes stageShakeLight {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-4px, 2px); }
+  55% { transform: translate(4px, -2px); }
+  80% { transform: translate(-2px, 0); }
+}
+
+@keyframes flyRight {
+  0% { transform: translate(-110px, 6px) scale(0.55) rotate(-15deg); opacity: 0; }
+  20% { opacity: 1; }
+  75% { transform: translate(115px, -6px) scale(1.25) rotate(12deg); opacity: 1; }
+  100% { transform: translate(145px, -8px) scale(1.45) rotate(22deg); opacity: 0; }
+}
+
+@keyframes flyLeft {
+  0% { transform: translate(110px, 6px) scale(0.55) rotate(15deg); opacity: 0; }
+  20% { opacity: 1; }
+  75% { transform: translate(-115px, -6px) scale(1.25) rotate(-12deg); opacity: 1; }
+  100% { transform: translate(-145px, -8px) scale(1.45) rotate(-22deg); opacity: 0; }
+}
+
+@keyframes clashRight {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(88px) scale(1.12) rotate(6deg); }
+  55% { transform: translateX(64px) scale(1.04) rotate(-5deg); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes clashLeft {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(-88px) scale(1.12) rotate(-6deg); }
+  55% { transform: translateX(-64px) scale(1.04) rotate(5deg); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes moveBanner {
+  0% { transform: translateY(10px) scale(0.75); opacity: 0; }
+  22% { transform: translateY(0) scale(1.06); opacity: 1; }
+  80% { transform: translateY(-2px) scale(1); opacity: 1; }
+  100% { transform: translateY(-10px) scale(0.95); opacity: 0; }
+}
+
+@keyframes comboPop {
+  0% { transform: scale(0.6) rotate(-6deg); }
+  50% { transform: scale(1.18) rotate(3deg); }
+  100% { transform: scale(1) rotate(-2deg); }
+}
+
+.anim-idle {
+  animation: floatIdle 2.6s ease-in-out infinite;
+}
+.anim-idle-delay {
+  animation: floatIdle 2.8s ease-in-out 0.6s infinite;
+}
+.anim-cloud {
+  animation: floatCloud 6s ease-in-out infinite;
+}
+.anim-dash-right {
+  animation: dashRight 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim-dash-left {
+  animation: dashLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim-clash-right {
+  animation: clashRight 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim-clash-left {
+  animation: clashLeft 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim-hit-right {
+  animation: hitRecoil 0.48s ease-out;
+}
+.anim-hit-left {
+  animation: hitRecoilLeft 0.48s ease-out;
+}
+.anim-poof {
+  animation: poofPop 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.anim-dmg {
+  animation: damageFloat 0.9s ease-out forwards;
+}
+.anim-slot-pop {
+  animation: slotPop 0.22s ease-out;
+}
+.anim-shake {
+  animation: shakeWrong 0.38s ease-in-out;
+}
+.anim-stage-heavy {
+  animation: stageShakeHeavy 0.42s ease-out;
+}
+.anim-stage-light {
+  animation: stageShakeLight 0.28s ease-out;
+}
+.anim-fly-right {
+  animation: flyRight 0.44s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+.anim-fly-left {
+  animation: flyLeft 0.44s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+.anim-move-banner {
+  animation: moveBanner 0.95s ease-out forwards;
+}
+.anim-combo-pop {
+  animation: comboPop 0.32s ease-out;
+}
+
+@keyframes rescueGlow {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 6px rgba(255, 215, 64, 0.95));
+  }
+  50% {
+    transform: translateY(-6px) scale(1.1);
+    filter: drop-shadow(0 0 18px rgba(255, 196, 0, 1));
+  }
+}
+
+@keyframes tileWiggle {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-6px) rotate(-5deg); }
+  50% { transform: translateX(6px) rotate(5deg); }
+  75% { transform: translateX(-4px) rotate(-3deg); }
+}
+
+@keyframes auraPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.72; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+.anim-rescue-glow {
+  animation: rescueGlow 0.9s ease-in-out infinite;
+}
+.anim-tile-wiggle {
+  animation: tileWiggle 0.34s ease-in-out;
+}
+.anim-aura-pulse {
+  animation: auraPulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-idle, .anim-idle-delay, .anim-cloud, .anim-rescue-glow, .anim-aura-pulse {
+    animation: none;
+  }
+}
+

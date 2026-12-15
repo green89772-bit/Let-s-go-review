@@ -1,0 +1,8 @@
+{
+  "name": "Remix Hero Word Battle — Grade 2",
+  "description": "A charming storybook-cartoon Grade 2 English spelling and listening battle game featuring Chicky, Bunny, Bear, and Kitty, custom word banks, and shareable links.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
