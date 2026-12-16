@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base:'/Let-s-go-spelling-game/',
+    base:'/Let-s-go-review/',
     plugins: [
       react(),
       tailwindcss(),
