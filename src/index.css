@@ -8,49 +8,108 @@
 
   body {
     margin: 0;
-    font-family: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
-    color: #4a2e1b;
+    font-family: "Fredoka", "Huninn", "Zen Maru Gothic", system-ui, sans-serif;
+    color: #f0f7ff;
+    background-color: #061124;
     overflow-x: hidden;
     user-select: none;
   }
 }
 
-/* Cartoon outline text helpers */
-.text-stroke-brown {
-  -webkit-text-stroke: 2px #5a3418;
+/* Font Style 2: Energetic Cartoon Party Display & Outline Helpers */
+.font-arcade {
+  font-family: "Lilita One", "Mochiy Pop One", "Huninn", "Zen Maru Gothic", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.arena-panel {
+  background: linear-gradient(180deg, rgba(11, 30, 62, 0.84) 0%, rgba(6, 18, 40, 0.92) 100%);
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  box-shadow:
+    0 0 26px rgba(14, 165, 233, 0.2),
+    inset 0 1px 0 rgba(186, 230, 253, 0.22);
+}
+
+.arena-glow-text {
+  -webkit-text-stroke: 4px #061530;
   paint-order: stroke fill;
-  text-shadow: 0 3px 0 #5a3418;
+  text-shadow:
+    0 4px 0 #061530,
+    0 0 18px rgba(56, 189, 248, 0.72);
+}
+
+.party-title-cyan {
+  color: #7dd3fc;
+  -webkit-text-stroke: 5px #061530;
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 #061530,
+    0 0 22px rgba(56, 189, 248, 0.8);
+}
+
+.party-label-stroke {
+  -webkit-text-stroke: 2.6px #061530;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #061530;
+}
+
+.party-btn-text {
+  color: #ffffff;
+  -webkit-text-stroke: 3.6px #451a03;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #451a03;
+}
+
+.party-boss-btn-text {
+  color: #ffffff;
+  -webkit-text-stroke: 3.6px #2e1065;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #2e1065;
+}
+
+.arena-p1-selected {
+  box-shadow:
+    0 0 0 2px #ff5a4f,
+    0 0 20px rgba(255, 82, 82, 0.65),
+    inset 0 0 14px rgba(255, 138, 101, 0.25);
+}
+
+/* Cartoon outline text helpers (kept for combat bursts) */
+.text-stroke-brown {
+  -webkit-text-stroke: 2px #0f172a;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #0f172a;
 }
 
 .text-stroke-brown-sm {
-  -webkit-text-stroke: 1.4px #5a3418;
+  -webkit-text-stroke: 1.4px #0f172a;
   paint-order: stroke fill;
-  text-shadow: 0 2px 0 #5a3418;
+  text-shadow: 0 2px 0 #0f172a;
 }
 
 .text-stroke-brown-lg {
-  -webkit-text-stroke: 3px #5a3418;
+  -webkit-text-stroke: 3px #0f172a;
   paint-order: stroke fill;
-  text-shadow: 0 4px 0 #5a3418;
+  text-shadow: 0 4px 0 #0f172a;
 }
 
 .text-stroke-dark {
-  -webkit-text-stroke: 1.5px #4a2e1b;
+  -webkit-text-stroke: 1.5px #0f172a;
   paint-order: stroke fill;
-  text-shadow: 0 2px 0 rgba(74, 46, 27, 0.35);
+  text-shadow: 0 2px 0 rgba(2, 6, 23, 0.5);
 }
 
-/* Selected hero card golden rainbow glow */
+/* Selected hero card neon glow */
 .hero-selected-glow {
   box-shadow:
-    0 0 0 4px #fff7b2,
-    0 0 24px 6px rgba(255, 211, 77, 0.85),
-    0 0 42px 8px rgba(173, 216, 255, 0.65),
-    0 10px 0 #c97a16;
+    0 0 0 2px #38bdf8,
+    0 0 28px 6px rgba(56, 189, 248, 0.45),
+    0 12px 24px rgba(2, 8, 23, 0.5);
 }
 
 .hero-card-shadow {
-  box-shadow: 0 8px 0 rgba(90, 52, 24, 0.25), 0 12px 24px rgba(90, 52, 24, 0.14);
+  box-shadow: 0 8px 22px rgba(2, 8, 23, 0.45);
 }
 
 /* Gentle sprite idle & battle animations */

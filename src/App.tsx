@@ -5,11 +5,12 @@ import {
   Eye,
   Lightbulb,
   Lock,
-  Plus,
   RotateCcw,
+  Settings,
   Sparkles,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import {
   BOSS_HERO,
@@ -31,19 +32,13 @@ import {
   WEEK16_PART_D_MC,
 } from './data/week16Quiz';
 import {
-  CardCornerEmblem,
-  HeartBadgeIcon,
   HeroCharacterSvg,
   HeroWithGear,
   PoofBurstSvg,
   StarIcon,
 } from './components/HeroSvgs';
 import { SceneBackdrop } from './components/SceneBackdrop';
-import {
-  ChooseHeroBanner,
-  VineSpellBoard,
-  WoodenTimerPlaque,
-} from './components/WoodenFrames';
+import { GearSlotSvg } from './components/GearSlotIcons';
 import { LockedArticleTile, PUZZLE_THEMES } from './components/PuzzlePieces';
 import { ParsedFillWord, parseFillInWord } from './utils/syllables';
 import {
@@ -60,12 +55,48 @@ import {
   speakWord,
 } from './utils/sound';
 
-const CHOICE_STYLES = [
-  { bg: 'linear-gradient(180deg, #FFE878 0%, #F7BC31 100%)', shadow: '#C48112' },
-  { bg: 'linear-gradient(180deg, #FF9DBD 0%, #F06292 100%)', shadow: '#B53864' },
-  { bg: 'linear-gradient(180deg, #87D8FF 0%, #42A8F2 100%)', shadow: '#1E70B8' },
-  { bg: 'linear-gradient(180deg, #9BF08B 0%, #4DC258 100%)', shadow: '#267A2E' },
+const ARENA_CHOICE_STYLES = [
+  {
+    bg: 'linear-gradient(180deg, rgba(245, 184, 46, 0.2) 0%, rgba(180, 83, 9, 0.32) 100%)',
+    border: '#FBBF24',
+    badgeBg: '#FBBF24',
+    badgeText: '#1E1B18',
+  },
+  {
+    bg: 'linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(2, 132, 199, 0.34) 100%)',
+    border: '#38BDF8',
+    badgeBg: '#38BDF8',
+    badgeText: '#082F49',
+  },
+  {
+    bg: 'linear-gradient(180deg, rgba(244, 114, 182, 0.2) 0%, rgba(190, 24, 93, 0.34) 100%)',
+    border: '#F472B6',
+    badgeBg: '#F472B6',
+    badgeText: '#4C0519',
+  },
+  {
+    bg: 'linear-gradient(180deg, rgba(168, 85, 247, 0.22) 0%, rgba(107, 33, 168, 0.36) 100%)',
+    border: '#C084FC',
+    badgeBg: '#C084FC',
+    badgeText: '#2E1065',
+  },
 ];
+
+const HERO_PORTRAIT_GLOW: Record<string, string> = {
+  chicky: 'radial-gradient(circle at 50% 45%, rgba(253, 224, 71, 0.38) 0%, rgba(15, 39, 77, 0.92) 76%)',
+  bunny: 'radial-gradient(circle at 50% 45%, rgba(244, 114, 182, 0.36) 0%, rgba(15, 39, 77, 0.92) 76%)',
+  bear: 'radial-gradient(circle at 50% 45%, rgba(251, 146, 60, 0.36) 0%, rgba(15, 39, 77, 0.92) 76%)',
+  kitty: 'radial-gradient(circle at 50% 45%, rgba(52, 211, 153, 0.36) 0%, rgba(15, 39, 77, 0.92) 76%)',
+  boss: 'radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.45) 0%, rgba(30, 14, 66, 0.94) 76%)',
+};
+
+const STAGE_PILL_TEXT: Record<GameMode, { code: string; zh: string; badge: string }> = {
+  partA: { code: 'Part A', zh: '拼字', badge: '20%' },
+  partB: { code: 'Part B', zh: '聽力', badge: '20%' },
+  partC: { code: 'Part C', zh: '問答', badge: '40%' },
+  partD: { code: 'Part D', zh: '選擇', badge: '20%' },
+  boss: { code: 'BOSS', zh: '全卷', badge: '19題' },
+};
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
@@ -79,6 +110,96 @@ const DEFAULT_PROGRESS: HeroProgress = {
   bossWins: 0,
   equippedGear: [],
 };
+
+/** Sleek Metallic Crest Icon for Top Header */
+const ArenaCrestIcon: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+  <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+    <defs>
+      <linearGradient id="crestMetal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F8FAFC" />
+        <stop offset="50%" stopColor="#94A3B8" />
+        <stop offset="100%" stopColor="#334155" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M8 14 L22 22 L14 36 L6 24 Z M56 14 L42 22 L50 36 L58 24 Z"
+      fill="url(#crestMetal)"
+      stroke="#38BDF8"
+      strokeWidth="1.8"
+    />
+    <path
+      d="M32 6 L50 15 L47 40 L32 58 L17 40 L14 15 Z"
+      fill="#0F274D"
+      stroke="url(#crestMetal)"
+      strokeWidth="3.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M32 14 L42 20 L40 36 L32 48 L24 36 L22 20 Z"
+      fill="#1E40AF"
+      opacity="0.65"
+    />
+    <path
+      d="M32 18 L35 28 L44 30 L35 33 L32 43 L29 33 L20 30 L29 28 Z"
+      fill="#7DD3FC"
+    />
+  </svg>
+);
+
+/** Large Metallic Winged Battle Shield behind Spotlight Hero */
+const HeroSpotlightShield: React.FC<{ isBoss?: boolean }> = ({ isBoss = false }) => (
+  <svg
+    viewBox="0 0 320 260"
+    className="w-64 h-52 sm:w-80 sm:h-64 pointer-events-none select-none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="shieldRim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F8FAFC" />
+        <stop offset="48%" stopColor="#94A3B8" />
+        <stop offset="100%" stopColor="#475569" />
+      </linearGradient>
+      <linearGradient id="shieldCore" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={isBoss ? '#3B0764' : '#1E3A5F'} />
+        <stop offset="100%" stopColor={isBoss ? '#17062B' : '#091A36'} />
+      </linearGradient>
+      <linearGradient id="wingMetal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#E2E8F0" />
+        <stop offset="100%" stopColor="#64748B" />
+      </linearGradient>
+    </defs>
+    {/* Left & Right Metallic Wings */}
+    <path
+      d="M84 106 L14 66 L34 114 L22 134 L68 144 L44 166 L94 172 Z"
+      fill="url(#wingMetal)"
+      stroke="#0F172A"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M236 106 L306 66 L286 114 L298 134 L252 144 L276 166 L226 172 Z"
+      fill="url(#wingMetal)"
+      stroke="#0F172A"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    {/* Main Shield Crest */}
+    <path
+      d="M160 16 L246 52 L234 176 L160 242 L86 176 L74 52 Z"
+      fill="url(#shieldCore)"
+      stroke="url(#shieldRim)"
+      strokeWidth="9"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M160 32 L230 62 L220 168 L160 224 L100 168 L90 62 Z"
+      fill="none"
+      stroke={isBoss ? '#C084FC' : '#38BDF8'}
+      strokeWidth="2.5"
+      opacity="0.55"
+    />
+  </svg>
+);
 
 function loadHeroProgress(): HeroProgress {
   if (typeof window === 'undefined') return { ...DEFAULT_PROGRESS };
@@ -231,14 +352,19 @@ export default function App() {
   const [words, setWords] = useState<WordItem[]>(() => loadInitialWords());
   const [muted, setMutedState] = useState(false);
 
+  // Settings modal
+  const [editorOpen, setEditorOpen] = useState(false);
+
   // Persistent Stars & Wearable Gear Progress
   const [progress, setProgress] = useState<HeroProgress>(() => loadHeroProgress());
   const [earnedStars, setEarnedStars] = useState(3);
   const [newlyUnlockedGear, setNewlyUnlockedGear] = useState<GearId[]>([]);
+  const [gearToast, setGearToast] = useState<string | null>(null);
 
   // Battle state
   const [round, setRound] = useState(1);
   const [p1Hp, setP1Hp] = useState(100);
+  const [auraShieldLeft, setAuraShieldLeft] = useState(0);
   const [botHp, setBotHp] = useState(150);
   const [botMaxHp, setBotMaxHp] = useState(150);
   const [p1Combo, setP1Combo] = useState(0);
@@ -252,7 +378,7 @@ export default function App() {
   const [roundMistakes, setRoundMistakes] = useState(0);
   const [reviewItems, setReviewItems] = useState<string[]>([]);
 
-  // Active Question State (supports Part A, B, C, D seamlessly)
+  // Active Question State
   const [currentQuestion, setCurrentQuestion] = useState<BattleQuestion>(() => ({
     kind: 'partA',
     partLabel: 'Part A 拼字 · 第 1 題',
@@ -309,8 +435,7 @@ export default function App() {
   const [boardShake, setBoardShake] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
-  // Word Editor Modal state (for Part A Spelling)
-  const [editorOpen, setEditorOpen] = useState(false);
+  // Word Editor Modal state
   const [wordDraft, setWordDraft] = useState('');
   const [shareUrl, setShareUrl] = useState('');
   const [copiedBanner, setCopiedBanner] = useState(false);
@@ -320,6 +445,7 @@ export default function App() {
   const botChargeRef = useRef(0);
   const peekTimerRef = useRef<number | null>(null);
   const wrongTileTimerRef = useRef<number | null>(null);
+  const gearToastTimerRef = useRef<number | null>(null);
   const peeksUsedRef = useRef(0);
   const hintsUsedRef = useRef(0);
   const roundMistakesRef = useRef(0);
@@ -332,6 +458,10 @@ export default function App() {
     () => progress.equippedGear.filter((g) => unlockedGears.includes(g)),
     [progress.equippedGear, unlockedGears]
   );
+  const hasCrownBuff = activeGear.includes('crown');
+  const hasShadesBuff = activeGear.includes('shades');
+  const hasWingsBuff = activeGear.includes('wings');
+  const hasAuraBuff = activeGear.includes('aura');
 
   // Persist progress changes
   useEffect(() => {
@@ -362,7 +492,17 @@ export default function App() {
     return () => {
       if (peekTimerRef.current) window.clearTimeout(peekTimerRef.current);
       if (wrongTileTimerRef.current) window.clearTimeout(wrongTileTimerRef.current);
+      if (gearToastTimerRef.current) window.clearTimeout(gearToastTimerRef.current);
     };
+  }, []);
+
+  const showGearToast = useCallback((msg: string) => {
+    setGearToast(msg);
+    if (gearToastTimerRef.current) window.clearTimeout(gearToastTimerRef.current);
+    gearToastTimerRef.current = window.setTimeout(() => {
+      setGearToast(null);
+      gearToastTimerRef.current = null;
+    }, 2600);
   }, []);
 
   const toggleMute = () => {
@@ -372,8 +512,23 @@ export default function App() {
   };
 
   const toggleGear = (gearId: GearId) => {
-    if (!unlockedGears.includes(gearId)) return;
+    const cfg = HERO_GEARS.find((g) => g.id === gearId);
+    if (!unlockedGears.includes(gearId)) {
+      playHint();
+      if (cfg) {
+        showGearToast(`🔒 ${cfg.name}：${cfg.unlockHint}（${cfg.skillDesc}）`);
+      }
+      return;
+    }
     playClick();
+    const currentlyWorn = progress.equippedGear.includes(gearId);
+    if (cfg) {
+      showGearToast(
+        currentlyWorn
+          ? `已卸下 ${cfg.emoji} ${cfg.name}`
+          : `✅ 已裝備 ${cfg.emoji} ${cfg.name} · ${cfg.skillDesc}`
+      );
+    }
     setProgress((prev) => {
       const exists = prev.equippedGear.includes(gearId);
       return {
@@ -421,8 +576,8 @@ export default function App() {
     (q: BattleQuestion) => {
       clearPeekAndWiggle();
       setCurrentQuestion(q);
-      setWordHintsLeft(2);
-      setWordPeeksLeft(1);
+      setWordHintsLeft(hasShadesBuff ? 3 : 2);
+      setWordPeeksLeft(hasShadesBuff ? 2 : 1);
 
       if (q.kind === 'partA') {
         const parsedFill = parseFillInWord(q.item);
@@ -459,7 +614,7 @@ export default function App() {
         speakWord(q.item.speakerA);
       }
     },
-    [clearPeekAndWiggle]
+    [clearPeekAndWiggle, hasShadesBuff]
   );
 
   const loadDeckHead = useCallback(() => {
@@ -498,6 +653,7 @@ export default function App() {
       setTotalRoundQuestions(count);
       setRound(nextRound);
       setP1Hp(100);
+      setAuraShieldLeft(hasAuraBuff ? 1 : 0);
       setP1Combo(0);
       setBotCharge(0);
       botChargeRef.current = 0;
@@ -523,7 +679,7 @@ export default function App() {
         setupQuestion(deck[0]);
       }
     },
-    [selectedHero, words, gameMode, setupQuestion]
+    [selectedHero, words, gameMode, setupQuestion, hasAuraBuff]
   );
 
   const recordVictoryRewards = useCallback((mode: GameMode) => {
@@ -555,7 +711,7 @@ export default function App() {
     });
   }, []);
 
-  // Countdown Timer (paused in gentle Practice Mode!)
+  // Countdown Timer (Challenge mode only)
   useEffect(() => {
     if (screen !== 'battle' || battleOver || editorOpen || practiceMode) return;
     const id = window.setInterval(() => {
@@ -570,7 +726,7 @@ export default function App() {
     return () => window.clearInterval(id);
   }, [screen, battleOver, editorOpen, practiceMode]);
 
-  // Evaluate timeout (Challenge mode only)
+  // Evaluate timeout
   useEffect(() => {
     if (screen === 'battle' && !practiceMode && timeLeft === 0 && !battleOver) {
       const p1Ratio = p1Hp / 100;
@@ -595,14 +751,38 @@ export default function App() {
     recordVictoryRewards,
   ]);
 
-  // Live Real-Time Bot Attack Loop (Challenge Mode ONLY)
+  // Bot live strike (Challenge Mode ONLY)
   const triggerBotLiveStrike = useCallback(() => {
     if (battleOver || practiceMode) return;
-    playWrongBoing();
-    const dmg = isBossStage ? (bossEnraged ? 10 : 8) : 6 + Math.floor(botHero.pwr / 2);
     setBotCharge(0);
     botChargeRef.current = 0;
     botWarnedRef.current = false;
+
+    if (auraShieldLeft > 0) {
+      playClashParry();
+      setAuraShieldLeft(0);
+      setP1Anim('clash');
+      setBotAnim('clash');
+      setStageShake('light');
+      setPoofFx({ label: 'SHIELD!', variant: 'clash' });
+      setMoveCallout({
+        text: '🛡️ 傳說光環護盾抵擋攻擊！',
+        tone: 'blue',
+      });
+      setDamagePopup({ side: 'p1', text: '🛡️ BLOCKED!' });
+      window.setTimeout(() => {
+        setBotAnim('idle');
+        setP1Anim('idle');
+        setStageShake('none');
+        setPoofFx(null);
+        setMoveCallout(null);
+        setDamagePopup(null);
+      }, 620);
+      return;
+    }
+
+    playWrongBoing();
+    const dmg = isBossStage ? (bossEnraged ? 10 : 8) : 6 + Math.floor(botHero.pwr / 2);
 
     setBotAnim('dash');
     setP1Anim('hit');
@@ -632,17 +812,18 @@ export default function App() {
       setMoveCallout(null);
       setDamagePopup(null);
     }, 620);
-  }, [battleOver, practiceMode, botHero, isBossStage, bossEnraged]);
+  }, [battleOver, practiceMode, auraShieldLeft, botHero, isBossStage, bossEnraged]);
 
   useEffect(() => {
     if (screen !== 'battle' || battleOver || editorOpen || practiceMode) return;
     const tickMs = 150;
-    const stepPerTick =
+    const baseStep =
       currentQuestion.kind === 'partA' || currentQuestion.kind === 'partC'
         ? bossEnraged
           ? 1.15
           : 0.95
         : 1.45;
+    const stepPerTick = hasWingsBuff ? baseStep * 0.75 : baseStep;
     const id = window.setInterval(() => {
       if (isAnimating) return;
       setBotCharge((prev) => {
@@ -666,11 +847,12 @@ export default function App() {
     practiceMode,
     currentQuestion.kind,
     bossEnraged,
+    hasWingsBuff,
     isAnimating,
     triggerBotLiveStrike,
   ]);
 
-  // Correct Answer -> Escalating Moves / Clash Parry / Guaranteed full-deck K.O.!
+  // Correct Answer -> Attack & Combo
   const handleCorrectAnswer = useCallback(
     (bypassAnimLock = false, delayMs?: number) => {
       if ((!bypassAnimLock && isAnimating) || battleOver) return;
@@ -695,9 +877,11 @@ export default function App() {
         const avgChunk = Math.round(botHp / (questionsRemaining + 1));
         const comboBonus = nextCombo === 2 ? 2 : isSuper ? 4 : 0;
         const clashBonus = isClash ? 4 : 0;
+        const rawDmg = avgChunk + comboBonus + clashBonus;
+        const boostedDmg = hasCrownBuff ? Math.round(rawDmg * 1.2) : rawDmg;
         const minHpToKeep = questionsRemaining * (isBossStage ? 10 : 12);
         const maxAllowedDmg = Math.max(8, botHp - minHpToKeep);
-        totalDmg = Math.min(maxAllowedDmg, Math.max(8, avgChunk + comboBonus + clashBonus));
+        totalDmg = Math.min(maxAllowedDmg, Math.max(8, boostedDmg));
         nextBotHp = Math.max(minHpToKeep, botHp - totalDmg);
       }
 
@@ -714,7 +898,7 @@ export default function App() {
         setStageShake('heavy');
         setPoofFx({ label: isFinalQuestion ? 'K.O. CLASH!' : 'CLASH!', variant: 'clash' });
         setMoveCallout({
-          text: `🛡️ PARRY COUNTER! ${selectedHero.moves[tier - 1]}`,
+          text: `🛡️ PARRY! ${selectedHero.moves[tier - 1]}`,
           tone: 'blue',
         });
       } else if (isSuper || isFinalQuestion) {
@@ -725,9 +909,9 @@ export default function App() {
         setBotAnim('hit');
         setStageShake('heavy');
         setProjectile({ dir: 'right', icon: selectedHero.attackIcon, superSize: true });
-        setPoofFx({ label: isFinalQuestion ? 'FINAL K.O.!' : 'SUPER POOF!', variant: 'super' });
+        setPoofFx({ label: isFinalQuestion ? 'FINAL K.O.!' : 'SUPER!', variant: 'super' });
         setMoveCallout({
-          text: `🔥 ${selectedHero.name}: ${selectedHero.moves[2]}`,
+          text: `🔥 ${selectedHero.moves[2]}`,
           tone: 'gold',
         });
       } else {
@@ -738,9 +922,9 @@ export default function App() {
         setBotAnim('hit');
         setStageShake(nextCombo >= 2 ? 'light' : 'none');
         setProjectile({ dir: 'right', icon: selectedHero.attackIcon });
-        setPoofFx({ label: nextCombo === 2 ? 'BOOM!' : 'POOF!', variant: 'normal' });
+        setPoofFx({ label: nextCombo === 2 ? 'BOOM!' : 'HIT!', variant: 'normal' });
         setMoveCallout({
-          text: `${selectedHero.name}: ${selectedHero.moves[tier - 1]}`,
+          text: selectedHero.moves[tier - 1],
           tone: 'gold',
         });
       }
@@ -778,13 +962,14 @@ export default function App() {
       selectedHero,
       botHp,
       isBossStage,
+      hasCrownBuff,
       gameMode,
       loadDeckHead,
       recordVictoryRewards,
     ]
   );
 
-  // Gentle wrong-tap feedback for instant-lock tile modes (Part A & Part C)
+  // Wrong tile tap (Part A & Part C)
   const handleWrongTileTap = useCallback(
     (tileId: number, tipMessage?: string) => {
       playWrongBoing();
@@ -808,13 +993,21 @@ export default function App() {
 
       if (!practiceMode) {
         setP1Combo(0);
-        setP1Hp((prev) => Math.max(10, prev - 5));
-        setDamagePopup({ side: 'p1', text: '-5 HP' });
-        window.setTimeout(() => setDamagePopup(null), 500);
+        if (auraShieldLeft > 0) {
+          setAuraShieldLeft(0);
+          playClashParry();
+          setDamagePopup({ side: 'p1', text: '🛡️ 護盾擋傷!' });
+          window.setTimeout(() => setDamagePopup(null), 600);
+        } else {
+          setP1Hp((prev) => Math.max(10, prev - 5));
+          setDamagePopup({ side: 'p1', text: '-5 HP' });
+          window.setTimeout(() => setDamagePopup(null), 500);
+        }
       }
     },
     [
       practiceMode,
+      auraShieldLeft,
       slotMissCount,
       currentQuestion,
       fillData.cleanWord,
@@ -823,12 +1016,11 @@ export default function App() {
     ]
   );
 
-  // Wrong choice handler for Part B (Listen & Circle) & Part D (Multiple Choice)
+  // Wrong choice (Part B & Part D)
   const handleWrongChoice = useCallback(
     (tipMessage: string, replayAudioText: string) => {
       if (isAnimating || battleOver) return;
       setIsAnimating(true);
-      playWrongBoing();
       setRoundMistakes((m) => m + 1);
       setP1Combo(0);
       setBoardShake(true);
@@ -836,6 +1028,23 @@ export default function App() {
       markForReview(getReviewLabel(currentQuestion));
 
       if (!practiceMode) {
+        if (auraShieldLeft > 0) {
+          playClashParry();
+          setAuraShieldLeft(0);
+          setP1Anim('clash');
+          setPoofFx({ label: 'SHIELD!', variant: 'clash' });
+          setDamagePopup({ side: 'p1', text: '🛡️ 護盾擋傷!' });
+          window.setTimeout(() => {
+            setBoardShake(false);
+            setP1Anim('idle');
+            setPoofFx(null);
+            setDamagePopup(null);
+            setIsAnimating(false);
+            speakWord(replayAudioText);
+          }, 620);
+          return;
+        }
+        playWrongBoing();
         const dmg = 10;
         const nextP1Hp = Math.max(0, p1Hp - dmg);
         setBotAnim('dash');
@@ -862,6 +1071,7 @@ export default function App() {
           }
         }, 620);
       } else {
+        playWrongBoing();
         setPoofFx({ label: 'TRY AGAIN!', variant: 'normal' });
         window.setTimeout(() => {
           setBoardShake(false);
@@ -875,6 +1085,7 @@ export default function App() {
       isAnimating,
       battleOver,
       practiceMode,
+      auraShieldLeft,
       p1Hp,
       botHero.attackIcon,
       currentQuestion,
@@ -883,7 +1094,7 @@ export default function App() {
     ]
   );
 
-  // 2.5s Peek Memory Flashcard for Part A & Part C
+  // 2.5s Peek Memory Flashcard
   const triggerPeek = useCallback(() => {
     if (isAnimating || battleOver || peekVisible || wordPeeksLeft <= 0) return;
     playHint();
@@ -912,7 +1123,7 @@ export default function App() {
     getReviewLabel,
   ]);
 
-  // Part A: Instant-Lock Fill-in-the-Blank letter tap
+  // Part A letter tap
   const pickFillLetter = useCallback(
     (tile: LetterTile) => {
       if (isAnimating || battleOver || peekVisible || tile.used) return;
@@ -950,7 +1161,7 @@ export default function App() {
     ]
   );
 
-  // Part B: Listen & Circle choice tap
+  // Part B choice tap
   const pickListenCircle = useCallback(
     (choiceIdx: 0 | 1) => {
       if (isAnimating || battleOver || currentQuestion.kind !== 'partB') return;
@@ -961,13 +1172,13 @@ export default function App() {
         speakWord(q.spokenAnswer);
         handleCorrectAnswer(false, 1050);
       } else {
-        handleWrongChoice(`💡 小提示：${q.hintZh}`, q.spokenQuestion);
+        handleWrongChoice(`💡 ${q.hintZh}`, q.spokenQuestion);
       }
     },
     [isAnimating, battleOver, currentQuestion, handleCorrectAnswer, handleWrongChoice]
   );
 
-  // Part C: Q&A Sentence Builder word-tile tap
+  // Part C word-tile tap
   const pickQaToken = useCallback(
     (tile: WordTokenTile) => {
       if (isAnimating || battleOver || peekVisible || tile.used || currentQuestion.kind !== 'partC') {
@@ -983,13 +1194,13 @@ export default function App() {
         if (nextIdx === 0 && (tile.text === "He's" || tile.text === "She's")) {
           tip =
             q.gender === 'he'
-              ? "💡 題目問 What's his job?（男生的），所以要用 He's 喔！"
-              : "💡 題目問 What's her job?（女生的），所以要用 She's 喔！";
+              ? "💡 題目問 his（男生的），要用 He's 開頭喔！"
+              : "💡 題目問 her（女生的），要用 She's 開頭喔！";
         } else if (nextIdx === 1 && (tile.text === 'a' || tile.text === 'an')) {
           tip =
             expected === 'an'
-              ? '💡 astronaut 是母音 a 開頭，前面要配 an 喔！'
-              : '💡 這個職業是子音開頭，前面要配 a 喔！';
+              ? '💡 astronaut 是母音 a 開頭，要配 an 喔！'
+              : '💡 這個職業是子音開頭，要配 a 喔！';
         }
         handleWrongTileTap(tile.id, tip);
         return;
@@ -1019,7 +1230,7 @@ export default function App() {
     ]
   );
 
-  // Part D: Multiple Choice A/B/C/D tap
+  // Part D choice tap
   const pickMultipleChoice = useCallback(
     (choiceIdx: number) => {
       if (isAnimating || battleOver || currentQuestion.kind !== 'partD') return;
@@ -1030,13 +1241,13 @@ export default function App() {
         speakWord(q.spokenFull);
         handleCorrectAnswer(false, 1100);
       } else {
-        handleWrongChoice(`💡 小提示：${q.hintZh}`, q.speakerA);
+        handleWrongChoice(`💡 ${q.hintZh}`, q.speakerA);
       }
     },
     [isAnimating, battleOver, currentQuestion, handleCorrectAnswer, handleWrongChoice]
   );
 
-  // Thinking-first Hint Light (Part A & Part C)
+  // Hint Light (Part A & Part C)
   const handleAutoNextHint = useCallback(() => {
     if (isAnimating || battleOver || peekVisible || wordHintsLeft <= 0 || activeHintTileId !== null) {
       return;
@@ -1077,9 +1288,11 @@ export default function App() {
     getReviewLabel,
   ]);
 
-  // Keyboard support for Part A Spelling
+  // Keyboard support for Part A
   useEffect(() => {
-    if (screen !== 'battle' || editorOpen || battleOver || isAnimating || peekVisible) return;
+    if (screen !== 'battle' || editorOpen || battleOver || isAnimating || peekVisible) {
+      return;
+    }
     if (currentQuestion.kind !== 'partA') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (!/^[a-zA-Z]$/.test(e.key)) return;
@@ -1116,11 +1329,6 @@ export default function App() {
     } else {
       setGameMode(nextMode);
     }
-  };
-
-  const cycleScene = () => {
-    playClick();
-    setSceneIdx((prev) => (prev + 1) % SCENES.length);
   };
 
   const openEditor = () => {
@@ -1206,25 +1414,50 @@ export default function App() {
     ? STAGE_LIST.find((s) => s.id === nextStageAfterCurrent)
     : null;
 
-  const boardTitle = battleOver
-    ? battleOver === 'win'
-      ? isBossStage
-        ? '👑 Week 16 全卷通關！ 👑'
-        : '🏆 闖關成功！'
-      : 'TIME UP · GREAT TRY!'
-    : isBossStage
-    ? `👑 ${currentQuestion.partLabel}`
-    : currentQuestion.partLabel;
-
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden">
+    <div className="relative min-h-screen w-full flex flex-col overflow-x-hidden text-[#F0F7FF]">
       <SceneBackdrop scene={currentScene.id} />
 
-      <div className="relative z-10 w-full max-w-[1140px] mx-auto px-3 sm:px-6 py-3 sm:py-4 flex-1 flex flex-col">
-        {/* Top Utility Row */}
-        <header className="flex items-center justify-between gap-2 mb-1 sm:mb-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            {screen === 'battle' ? (
+      <div className="relative z-10 w-full max-w-[1140px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col">
+        {/* ================= STYLE 1: SLEEK NEON ARENA HEADER ================= */}
+        {screen === 'lobby' ? (
+          <header className="flex items-center justify-between gap-3 mb-5 sm:mb-7">
+            <div className="flex items-center gap-3 min-w-0">
+              <ArenaCrestIcon className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]" />
+              <div className="min-w-0">
+                <h1 className="m-0 font-arcade text-2xl sm:text-4xl tracking-wider party-title-cyan truncate leading-tight">
+                  SELECT HERO <span className="text-[#FDE047]">·</span> WEEK 16 QUIZ
+                </h1>
+                <div className="mt-1 h-[2px] w-full max-w-[380px] bg-gradient-to-r from-[#38BDF8] via-[#38BDF8]/50 to-transparent rounded-full" />
+              </div>
+            </div>
+
+            {/* 2 Clean Glowing Cyan Arcade Icon Buttons (Sound + Settings) */}
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? '開啟聲音' : '靜音'}
+                title={muted ? '開啟聲音' : '靜音'}
+                className="w-11 h-11 rounded-xl bg-[#0B1F42]/85 border border-[#38BDF8]/65 text-[#BAE6FD] shadow-[0_0_14px_rgba(56,189,248,0.22)] flex items-center justify-center hover:bg-[#133266] hover:border-[#7DD3FC] hover:text-white transition-all cursor-pointer"
+              >
+                {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={openEditor}
+                aria-label="設定與競技場主題"
+                title="競技場主題・Part A 單字庫與分享"
+                className="w-11 h-11 rounded-xl bg-[#0B1F42]/85 border border-[#38BDF8]/65 text-[#BAE6FD] shadow-[0_0_14px_rgba(56,189,248,0.22)] flex items-center justify-center hover:bg-[#133266] hover:border-[#7DD3FC] hover:text-white transition-all cursor-pointer"
+              >
+                <Settings className="w-5 h-5" />
+              </button>
+            </div>
+          </header>
+        ) : (
+          <header className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1232,382 +1465,454 @@ export default function App() {
                   clearPeekAndWiggle();
                   setScreen('lobby');
                 }}
-                aria-label="Back to hero selection"
-                title="回首頁選角"
-                className="w-11 h-11 rounded-full border-[3px] border-[#5A3418] flex items-center justify-center text-white transition-transform hover:scale-105 active:translate-y-0.5 cursor-pointer"
-                style={{
-                  background: 'linear-gradient(180deg, #9EE5FF 0%, #55BBE8 100%)',
-                  boxShadow: '0 4px 0 #3C7C9E',
-                }}
+                aria-label="返回選角"
+                title="回選角畫面"
+                className="w-10 h-10 rounded-xl bg-[#0B1F42]/85 border border-[#38BDF8]/65 text-[#BAE6FD] shadow-[0_0_12px_rgba(56,189,248,0.2)] flex items-center justify-center hover:bg-[#133266] hover:text-white transition-all cursor-pointer shrink-0"
               >
-                <ArrowLeft className="w-5 h-5 stroke-[3]" />
+                <ArrowLeft className="w-5 h-5" />
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={cycleScene}
-                title="切換場景"
-                className="h-11 px-3.5 rounded-full border-[3px] border-[#5A3418] flex items-center gap-1.5 font-bold text-sm text-[#4A2E1B] transition-transform hover:scale-105 active:translate-y-0.5 cursor-pointer whitespace-nowrap"
-                style={{
-                  background: 'linear-gradient(180deg, #B5EEFF 0%, #7CD2F5 100%)',
-                  boxShadow: '0 4px 0 #3E82A3',
-                }}
-              >
-                <span className="text-base">{currentScene.emoji}</span>
-                <span className="hidden sm:inline">{currentScene.name}</span>
-              </button>
-            )}
 
-            {screen === 'battle' && (
-              <button
-                type="button"
-                onClick={cycleScene}
-                className="h-10 px-3 rounded-full border-[3px] border-[#5A3418] flex items-center gap-1.5 font-bold text-xs sm:text-sm text-[#4A2E1B] transition-transform hover:scale-105 cursor-pointer whitespace-nowrap"
-                style={{
-                  background: 'linear-gradient(180deg, #FFFDF7 0%, #FFECC4 100%)',
-                  boxShadow: '0 3px 0 #5A3418',
-                }}
-              >
-                <span>{currentScene.emoji}</span>
-                <span className="hidden md:inline">{currentScene.name}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
-              className="w-10 h-10 rounded-full border-[3px] border-[#5A3418] flex items-center justify-center text-[#5A3418] transition-transform hover:scale-105 cursor-pointer"
-              style={{
-                background: 'linear-gradient(180deg, #FFFDF7 0%, #FFE9BA 100%)',
-                boxShadow: '0 3px 0 #5A3418',
-              }}
-            >
-              {muted ? <VolumeX className="w-4 h-4 stroke-[2.8]" /> : <Volume2 className="w-4 h-4 stroke-[2.8]" />}
-            </button>
-
-            {/* Gentle Practice vs Timed Challenge quick toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                playClick();
-                setPracticeMode((prev) => !prev);
-                setBotCharge(0);
-                botChargeRef.current = 0;
-              }}
-              title="切換練習模式與限時挑戰模式"
-              className="h-10 px-3 rounded-full border-[3px] border-[#5A3418] font-extrabold text-xs sm:text-sm flex items-center gap-1 transition-transform hover:scale-105 cursor-pointer whitespace-nowrap"
-              style={
-                practiceMode
-                  ? {
-                      background: 'linear-gradient(180deg, #C8F7B5 0%, #7ED957 100%)',
-                      color: '#234D18',
-                      boxShadow: '0 3px 0 #3C7A26',
-                    }
-                  : {
-                      background: 'linear-gradient(180deg, #FFD194 0%, #FF8B5E 100%)',
-                      color: '#5A1E0C',
-                      boxShadow: '0 3px 0 #9E3A1A',
-                    }
-              }
-            >
-              <span>{practiceMode ? '🌿 輕鬆練習' : '🔥 限時挑戰'}</span>
-            </button>
-          </div>
-
-          {screen === 'battle' && (
-            <div className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[#FFFDF7]/90 border-[3px] border-[#5A3418] shadow-[0_3px_0_#5A3418]">
-              {STAGE_LIST.map((st) => {
-                const active = gameMode === st.id;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => switchMode(st.id)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? st.id === 'boss'
-                          ? 'bg-gradient-to-b from-[#D58CFF] to-[#9333EA] text-white border-2 border-[#4C1D95]'
-                          : 'bg-[#FFD84D] text-[#4A2E1B] border-2 border-[#5A3418]'
-                        : 'text-[#6E4B2E] hover:bg-[#FFF0CC]'
-                    }`}
-                  >
-                    {st.emoji} {st.shortLabel}
-                  </button>
-                );
-              })}
+              <div className="px-3.5 py-1.5 rounded-xl bg-[#0B1F42]/85 border border-[#38BDF8]/45 flex items-center gap-2 text-xs sm:text-sm font-bold text-[#E0F2FE] truncate">
+                <span className="truncate">{currentQuestion.partLabel}</span>
+                {!battleOver && (
+                  <span className="px-2 py-0.5 rounded-md bg-[#38BDF8]/20 border border-[#38BDF8]/50 text-[#7DD3FC] text-xs font-black tabular-nums shrink-0 font-arcade">
+                    {Math.min(correctCount + 1, totalRoundQuestions)} / {totalRoundQuestions}
+                  </span>
+                )}
+              </div>
             </div>
-          )}
 
-          <button
-            type="button"
-            onClick={openEditor}
-            title="編輯 Part A 單字庫"
-            className="relative h-11 pl-2 pr-2.5 rounded-full border-[3px] border-[#8A5416] flex items-center gap-2 transition-transform hover:scale-105 active:translate-y-0.5 cursor-pointer whitespace-nowrap"
-            style={{
-              background: 'linear-gradient(180deg, #FFFDF7 0%, #FFEAB3 100%)',
-              boxShadow: '0 4px 0 #8A5416',
-            }}
-          >
-            <span
-              className="w-8 h-8 rounded-full border-[2.5px] border-[#7A440C] flex items-center justify-center text-base font-black text-[#7A440C]"
-              style={{ background: 'linear-gradient(180deg, #FFE86E 0%, #F5B027 100%)' }}
-            >
-              📝
-            </span>
-            <span className="font-extrabold text-sm text-[#5A3418] tabular-nums">
-              Part A ({words.length})
-            </span>
-            <span
-              className="w-6 h-6 rounded-full border-2 border-[#8A5416] flex items-center justify-center text-[#5A3418]"
-              style={{ background: 'linear-gradient(180deg, #FFE47A 0%, #F4AE2C 100%)' }}
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[3.2]" />
-            </span>
-          </button>
-        </header>
+            <div className="flex items-center gap-2 shrink-0">
+              <div
+                role="radiogroup"
+                aria-label="遊戲模式切換"
+                className="h-10 p-1 rounded-xl bg-[#07152E]/95 border border-[#38BDF8]/45 flex items-center gap-1 shadow-inner"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={practiceMode}
+                  onClick={() => {
+                    if (practiceMode) return;
+                    playClick();
+                    setPracticeMode(true);
+                    setBotCharge(0);
+                    botChargeRef.current = 0;
+                  }}
+                  className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                    practiceMode
+                      ? 'bg-gradient-to-b from-[#10B981] to-[#059669] text-white shadow-[0_0_12px_rgba(16,185,129,0.5)]'
+                      : 'text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  <span>🌿</span>
+                  <span className="hidden sm:inline">輕鬆練習</span>
+                  <span className="sm:hidden">練習</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!practiceMode}
+                  onClick={() => {
+                    if (!practiceMode) return;
+                    playClick();
+                    setPracticeMode(false);
+                    setBotCharge(0);
+                    botChargeRef.current = 0;
+                  }}
+                  className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                    !practiceMode
+                      ? 'bg-gradient-to-b from-[#F97316] to-[#EA580C] text-white shadow-[0_0_12px_rgba(249,115,22,0.55)]'
+                      : 'text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  <span>🔥</span>
+                  <span className="hidden sm:inline">限時挑戰</span>
+                  <span className="sm:hidden">限時</span>
+                </button>
+              </div>
 
-        {/* ================= LOBBY SCREEN ================= */}
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? '開啟聲音' : '靜音'}
+                className="w-10 h-10 rounded-xl bg-[#0B1F42]/85 border border-[#38BDF8]/60 text-[#BAE6FD] flex items-center justify-center hover:bg-[#133266] cursor-pointer"
+              >
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+            </div>
+          </header>
+        )}
+
+        {/* ================= LAYOUT A: LEFT ROSTER + RIGHT FLANKING GEAR SPOTLIGHT + FULL-WIDTH BOTTOM STAGE TRACK ================= */}
         {screen === 'lobby' && (
-          <main className="flex-1 flex flex-col items-center justify-between py-1">
-            <ChooseHeroBanner />
-
-            {/* 5-Stage Complete Week 16 Quiz Path with Earned Stars */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5 w-full max-w-[1000px] mb-3 px-1">
-              {STAGE_LIST.map((st) => {
-                const isSelected = gameMode === st.id;
-                const stars = progress.stageStars[st.id] || 0;
-                const isBoss = st.id === 'boss';
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => switchMode(st.id)}
-                    className={`px-2.5 py-2 rounded-2xl border-[3px] flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
-                      isSelected
-                        ? isBoss
-                          ? 'scale-[1.03] text-white border-[#4C1D95]'
-                          : 'scale-[1.03] text-[#4A2E1B] border-[#5A3418]'
-                        : isBoss
-                        ? 'bg-[#FAF0FF]/95 text-[#6D28D9] border-[#7C3AED]/70 hover:bg-[#F3E0FF]'
-                        : 'bg-[#FFFDF7]/92 text-[#6E4B2E] border-[#5A3418]/75 hover:bg-[#FFF6DE]'
-                    } ${isBoss ? 'col-span-2 sm:col-span-1' : ''}`}
-                    style={
-                      isSelected
-                        ? isBoss
-                          ? {
-                              background: 'linear-gradient(180deg, #D58CFF 0%, #9333EA 100%)',
-                              boxShadow: '0 4px 0 #4C1D95, 0 0 16px rgba(168,85,247,0.45)',
-                            }
-                          : {
-                              background: 'linear-gradient(180deg, #FFE878 0%, #FFC238 100%)',
-                              boxShadow: '0 4px 0 #5A3418',
-                            }
-                        : { boxShadow: '0 3px 0 rgba(90,52,24,0.28)' }
-                    }
-                  >
-                    <span
-                      className={`font-extrabold text-sm sm:text-[15px] whitespace-nowrap ${
-                        isSelected && isBoss ? 'text-stroke-brown-sm' : ''
-                      }`}
-                    >
-                      {st.label}
-                    </span>
-                    <span
-                      className={`text-[11px] font-bold ${
-                        isSelected && isBoss ? 'text-[#F3E8FF]' : 'opacity-80'
-                      }`}
-                    >
-                      {st.subtitle}
-                    </span>
-                    <span className="flex items-center gap-0.5 mt-0.5">
-                      {[0, 1, 2].map((idx) => (
-                        <StarIcon key={idx} filled={idx < stars} className="w-3.5 h-3.5" />
-                      ))}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Hero Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 w-full max-w-[960px] px-1 my-auto py-1">
-              {HEROES.map((hero) => {
-                const isSelected = hero.id === selectedHero.id;
-                return (
-                  <div key={hero.id} className="relative pt-5 pb-6 flex flex-col">
-                    {isSelected && (
-                      <div
-                        className="absolute top-0 left-1/2 -translate-x-1/2 z-20 px-4 py-0.5 rounded-t-xl border-[3px] border-b-0 border-[#A6651A] font-extrabold text-xs tracking-wide text-white text-stroke-brown-sm whitespace-nowrap"
+          <main className="flex-1 flex flex-col justify-between gap-5 sm:gap-6 my-auto pb-2">
+            {/* UPPER ROW: 2x2 HERO ROSTER (LEFT) + SPOTLIGHT HERO WITH 4 FLANKING NEON GEAR SLOTS (RIGHT) */}
+            <div className="grid grid-cols-1 lg:grid-cols-[0.82fr_1.18fr] gap-5 sm:gap-7 items-center">
+              {/* TOP-LEFT: CLEAN GLOWING BLUE-FRAMED 2x2 HERO ROSTER */}
+              <section className="arena-panel rounded-[26px] p-4 sm:p-5 relative">
+                <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
+                  {HEROES.map((hero) => {
+                    const isSelected = hero.id === selectedHero.id;
+                    return (
+                      <button
+                        key={hero.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedHero(hero);
+                          playClick();
+                          speakWord(hero.name);
+                        }}
+                        className={`group relative rounded-2xl p-2.5 pt-3.5 flex flex-col items-center justify-center overflow-hidden transition-all duration-200 cursor-pointer ${
+                          isSelected
+                            ? 'arena-p1-selected scale-[1.02] border-2 border-[#FF5A4F]'
+                            : 'border border-[#38BDF8]/40 hover:border-[#7DD3FC] hover:scale-[1.02]'
+                        }`}
                         style={{
-                          background: 'linear-gradient(90deg, #FFD366 0%, #FFA3A8 100%)',
+                          background: HERO_PORTRAIT_GLOW[hero.id] || HERO_PORTRAIT_GLOW.chicky,
                         }}
                       >
-                        PLAYER 1
-                      </div>
-                    )}
+                        {isSelected && (
+                          <div className="absolute top-0 left-0 z-20 px-2.5 py-0.5 rounded-br-xl bg-gradient-to-r from-[#EF4444] to-[#F97316] font-arcade text-xs font-bold text-white tracking-wider shadow-md">
+                            P1
+                          </div>
+                        )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedHero(hero);
-                        playClick();
-                        speakWord(hero.name);
-                      }}
-                      className={`relative w-full text-left rounded-[22px] p-2 transition-all duration-200 cursor-pointer flex-1 flex flex-col ${
-                        isSelected
-                          ? 'hero-selected-glow -translate-y-1.5 scale-[1.03]'
-                          : 'hero-card-shadow hover:-translate-y-1'
-                      }`}
-                      style={{
-                        background: hero.cardBg,
-                        border: `4px solid ${isSelected ? '#E89B1E' : hero.cardBorder}`,
-                      }}
-                    >
-                      <div
-                        className="relative rounded-[14px] border-[2.5px] p-2 flex flex-col items-center justify-center overflow-visible"
-                        style={{
-                          background: hero.cardInnerBg,
-                          borderColor: `${hero.cardBorder}88`,
-                        }}
-                      >
-                        <div className="absolute top-1.5 left-1.5 opacity-90">
-                          <CardCornerEmblem type={hero.cornerIcon} />
-                        </div>
-                        <div className="absolute top-1.5 right-1.5 opacity-90">
-                          <CardCornerEmblem type={hero.cornerIcon} />
-                        </div>
-                        <div className={`my-1 ${isSelected ? 'anim-idle' : ''}`}>
+                        <div className={`my-0.5 ${isSelected ? 'scale-105' : 'group-hover:scale-105'} transition-transform`}>
                           <HeroWithGear
                             id={hero.id}
                             gear={isSelected ? activeGear : []}
-                            className="w-26 h-26 sm:w-30 sm:h-30 drop-shadow-sm"
+                            className="w-22 h-22 sm:w-24 sm:h-24 drop-shadow-[0_6px_12px_rgba(2,6,23,0.65)]"
                           />
                         </div>
-                      </div>
 
-                      <div className="relative -mt-3.5 mx-1 z-10 flex items-center justify-center">
-                        <div
-                          className="w-full py-1 px-3 rounded-xl border-[2.5px] border-[#5A3418] text-center font-extrabold text-lg sm:text-xl tracking-wide text-white text-stroke-brown-sm"
-                          style={{
-                            background: hero.ribbonBg,
-                            boxShadow: `0 3px 0 ${hero.ribbonShadow}`,
-                          }}
-                        >
+                        <div className="mt-0.5 font-arcade text-base sm:text-lg tracking-wider text-white party-label-stroke">
                           {hero.name}
                         </div>
-                      </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
 
-                      <div className="mt-2 px-1.5 pb-1 flex items-center justify-between gap-1">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1">
-                            <span className="text-[11px] font-extrabold text-[#5A3418] w-11">POWER</span>
-                            <div className="flex items-center gap-0.5">
-                              {Array.from({ length: 5 }).map((_, i) => (
-                                <StarIcon key={i} filled={i < hero.pwr} className="w-3.5 h-3.5" />
-                              ))}
+              {/* TOP-RIGHT: SPOTLIGHT HERO FLANKED BY 4 GLOWING NEON EQUIPMENT SLOTS */}
+              <section className="flex flex-col items-center justify-center text-center relative">
+                <div className="w-full grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] items-center gap-3 sm:gap-4">
+                  {/* LEFT FLANKING GEAR COLUMN (Crown + Shades) */}
+                  <div className="flex sm:flex-col items-center justify-center gap-3 sm:gap-4 order-2 sm:order-1">
+                    {HERO_GEARS.slice(0, 2).map((g) => {
+                      const isUnlocked = unlockedGears.includes(g.id);
+                      const isWorn = activeGear.includes(g.id);
+                      return (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => toggleGear(g.id)}
+                          title={`${g.name}：${isUnlocked ? g.skillDesc : g.unlockHint}`}
+                          className="group flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
+                        >
+                          <div
+                            className={`relative w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] rounded-2xl border-2 flex items-center justify-center transition-all duration-200 ${
+                              isWorn
+                                ? 'scale-105'
+                                : isUnlocked
+                                ? 'opacity-85 hover:opacity-100 hover:scale-105'
+                                : 'opacity-65 hover:opacity-85'
+                            }`}
+                            style={{
+                              background: isUnlocked
+                                ? g.slotBg
+                                : 'rgba(7, 21, 46, 0.88)',
+                              borderColor: isWorn
+                                ? g.neonBorder
+                                : isUnlocked
+                                ? `${g.neonBorder}88`
+                                : 'rgba(148, 163, 184, 0.3)',
+                              boxShadow: isWorn
+                                ? `0 0 20px ${g.neonGlow}, inset 0 0 12px ${g.neonGlow}`
+                                : isUnlocked
+                                ? `0 0 10px ${g.neonGlow.replace('0.5', '0.2')}`
+                                : 'none',
+                            }}
+                          >
+                            <div className={!isUnlocked ? 'grayscale opacity-45' : ''}>
+                              <GearSlotSvg id={g.id} className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_3px_6px_rgba(0,0,0,0.5)]" />
                             </div>
+                            {!isUnlocked ? (
+                              <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#0F274D] border border-[#64748B] flex items-center justify-center shadow">
+                                <Lock className="w-3 h-3 text-[#94A3B8]" />
+                              </span>
+                            ) : isWorn ? (
+                              <span
+                                className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-black text-[#061530] shadow"
+                                style={{ background: g.neonBorder }}
+                              >
+                                ON
+                              </span>
+                            ) : null}
                           </div>
-                          <div className="flex items-center gap-1">
-                            <span className="text-[11px] font-extrabold text-[#5A3418] w-11">SPEED</span>
-                            <div className="flex items-center gap-0.5">
-                              {Array.from({ length: 5 }).map((_, i) => (
-                                <StarIcon key={i} filled={i < hero.spd} className="w-3.5 h-3.5" />
-                              ))}
-                            </div>
+                          <div className={`text-xs font-bold leading-tight ${isWorn ? 'text-white' : 'text-[#CBD5E1]'}`}>
+                            {g.name}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* CENTER HERO SPOTLIGHT + WINGED SHIELD + NAMEPLATE + BATTLE CTA */}
+                  <div className="flex flex-col items-center justify-center order-1 sm:order-2">
+                    <div className="relative flex flex-col items-center justify-center mb-1">
+                      <div className="relative flex items-center justify-center">
+                        <HeroSpotlightShield isBoss={isBossStage} />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="anim-idle">
+                            <HeroWithGear
+                              id={selectedHero.id}
+                              gear={activeGear}
+                              className="w-40 h-40 sm:w-48 sm:h-48 drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]"
+                            />
                           </div>
                         </div>
-                        <HeartBadgeIcon className="w-6 h-6 shrink-0" />
                       </div>
-                    </button>
 
-                    {isSelected && (
+                      {/* Glowing Concentric Cyber Pedestal */}
+                      <div className="relative -mt-6 w-48 sm:w-56 h-7 flex items-center justify-center pointer-events-none">
+                        <div className="w-full h-full rounded-full border-2 border-[#38BDF8]/80 bg-[#0EA5E9]/20 shadow-[0_0_24px_rgba(56,189,248,0.65)]" />
+                        <div className="absolute w-32 sm:w-40 h-3.5 rounded-full border border-[#BAE6FD]/80 bg-[#38BDF8]/25" />
+                      </div>
+                    </div>
+
+                    {/* Skewed Glowing Nameplate */}
+                    <div className="w-full max-w-[270px] -mt-1">
                       <div
-                        className="absolute bottom-0.5 left-1/2 -translate-x-1/2 z-20 px-4 py-0.5 rounded-b-xl border-[3px] border-t-0 border-[#5E6AA8] font-extrabold text-xs tracking-wide text-white text-stroke-brown-sm whitespace-nowrap"
-                        style={{
-                          background: 'linear-gradient(90deg, #74C6FF 0%, #B794F4 100%)',
-                        }}
+                        className="mx-auto px-6 py-1.5 rounded-xl border-2 border-[#38BDF8]/80 bg-gradient-to-b from-[#0F2C59]/95 to-[#07152E]/95 shadow-[0_0_20px_rgba(56,189,248,0.3)]"
+                        style={{ transform: 'skewX(-10deg)' }}
                       >
-                        PLAYER 1
+                        <div
+                          className="font-arcade text-3xl sm:text-4xl tracking-wider party-title-cyan leading-none py-0.5"
+                          style={{ transform: 'skewX(10deg)' }}
+                        >
+                          {selectedHero.name}
+                        </div>
                       </div>
-                    )}
+
+                      {/* Transient Gear Toast (only appears when clicking a gear slot) */}
+                      {gearToast && (
+                        <div className="mt-2 flex justify-center">
+                          <span className="px-3 py-0.5 rounded-full bg-[#0F274D] border border-[#38BDF8]/65 text-[11px] font-bold text-[#FEF08A] anim-slot-pop">
+                            {gearToast}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Clean Two-Option Mode Selector + Primary Glossy Gold BATTLE Button */}
+                      <div className="mt-3.5 flex flex-col items-center gap-3">
+                        <div
+                          role="radiogroup"
+                          aria-label="選擇對戰模式"
+                          className="w-full max-w-[260px] p-1 rounded-2xl bg-[#07152E]/95 border border-[#38BDF8]/45 grid grid-cols-2 gap-1.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.45)]"
+                        >
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={practiceMode}
+                            onClick={() => {
+                              if (practiceMode) return;
+                              playClick();
+                              setPracticeMode(true);
+                            }}
+                            className={`py-2 px-2 rounded-xl border text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 ${
+                              practiceMode
+                                ? 'bg-gradient-to-b from-[#10B981] to-[#059669] border-[#6EE7B7] text-white shadow-[0_0_16px_rgba(16,185,129,0.5)]'
+                                : 'bg-transparent border-transparent text-[#94A3B8] hover:text-white hover:bg-white/5'
+                            }`}
+                          >
+                            🌿 輕鬆練習
+                          </button>
+
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={!practiceMode}
+                            onClick={() => {
+                              if (!practiceMode) return;
+                              playClick();
+                              setPracticeMode(false);
+                            }}
+                            className={`py-2 px-2 rounded-xl border text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 ${
+                              !practiceMode
+                                ? 'bg-gradient-to-b from-[#F97316] to-[#EA580C] border-[#FDBA74] text-white shadow-[0_0_16px_rgba(249,115,22,0.55)]'
+                                : 'bg-transparent border-transparent text-[#94A3B8] hover:text-white hover:bg-white/5'
+                            }`}
+                          >
+                            🔥 限時挑戰
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => startBattle(1)}
+                          className={`w-full max-w-[260px] py-3 px-7 rounded-2xl border-[3px] font-arcade text-3xl sm:text-4xl tracking-wider transition-all duration-200 hover:scale-105 active:translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 ${
+                            isBossStage
+                              ? 'border-[#2E1065] party-boss-btn-text shadow-[0_0_28px_rgba(168,85,247,0.65),0_6px_0_#3B0764]'
+                              : 'border-[#451A03] party-btn-text shadow-[0_0_28px_rgba(251,191,36,0.65),0_6px_0_#92400E]'
+                          }`}
+                          style={{
+                            transform: 'skewX(-6deg)',
+                            background: isBossStage
+                              ? 'linear-gradient(180deg, #D8B4FE 0%, #9333EA 52%, #6B21A8 100%)'
+                              : 'linear-gradient(180deg, #FEF08A 0%, #FACC15 48%, #F59E0B 100%)',
+                          }}
+                        >
+                          <span style={{ transform: 'skewX(6deg)' }}>
+                            {isBossStage ? '👑 FIGHT BOSS' : 'BATTLE ▶'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                );
-              })}
+
+                  {/* RIGHT FLANKING GEAR COLUMN (Wings + Aura) */}
+                  <div className="flex sm:flex-col items-center justify-center gap-3 sm:gap-4 order-3">
+                    {HERO_GEARS.slice(2, 4).map((g) => {
+                      const isUnlocked = unlockedGears.includes(g.id);
+                      const isWorn = activeGear.includes(g.id);
+                      return (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => toggleGear(g.id)}
+                          title={`${g.name}：${isUnlocked ? g.skillDesc : g.unlockHint}`}
+                          className="group flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
+                        >
+                          <div
+                            className={`relative w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] rounded-2xl border-2 flex items-center justify-center transition-all duration-200 ${
+                              isWorn
+                                ? 'scale-105'
+                                : isUnlocked
+                                ? 'opacity-85 hover:opacity-100 hover:scale-105'
+                                : 'opacity-65 hover:opacity-85'
+                            }`}
+                            style={{
+                              background: isUnlocked
+                                ? g.slotBg
+                                : 'rgba(7, 21, 46, 0.88)',
+                              borderColor: isWorn
+                                ? g.neonBorder
+                                : isUnlocked
+                                ? `${g.neonBorder}88`
+                                : 'rgba(148, 163, 184, 0.3)',
+                              boxShadow: isWorn
+                                ? `0 0 20px ${g.neonGlow}, inset 0 0 12px ${g.neonGlow}`
+                                : isUnlocked
+                                ? `0 0 10px ${g.neonGlow.replace('0.5', '0.2')}`
+                                : 'none',
+                            }}
+                          >
+                            <div className={!isUnlocked ? 'grayscale opacity-45' : ''}>
+                              <GearSlotSvg id={g.id} className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_3px_6px_rgba(0,0,0,0.5)]" />
+                            </div>
+                            {!isUnlocked ? (
+                              <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#0F274D] border border-[#64748B] flex items-center justify-center shadow">
+                                <Lock className="w-3 h-3 text-[#94A3B8]" />
+                              </span>
+                            ) : isWorn ? (
+                              <span
+                                className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-black text-[#061530] shadow"
+                                style={{ background: g.neonBorder }}
+                              >
+                                ON
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className={`text-xs font-bold leading-tight ${isWorn ? 'text-white' : 'text-[#CBD5E1]'}`}>
+                            {g.name}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
             </div>
 
-            {/* Wearable Hero Gear Wardrobe Bar */}
-            <div className="flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-2xl bg-[#FFFDF7]/85 border-[3px] border-[#8A5416]/75 shadow-sm mb-2">
-              <span className="text-xs sm:text-sm font-black text-[#5A3418] mr-1">
-                🎒 英雄裝備（勝場 {progress.totalWins}）:
-              </span>
-              {HERO_GEARS.map((g) => {
-                const isUnlocked = unlockedGears.includes(g.id);
-                const isWorn = activeGear.includes(g.id);
-                return (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => toggleGear(g.id)}
-                    disabled={!isUnlocked}
-                    title={isUnlocked ? `點擊穿戴／脫下 ${g.name}` : g.unlockHint}
-                    className={`px-2.5 py-1 rounded-xl border-2 text-xs font-extrabold flex items-center gap-1 transition-all ${
-                      isUnlocked
-                        ? isWorn
-                          ? 'bg-[#FFE878] border-[#8A5416] text-[#4A2E1B] shadow-[0_2px_0_#8A5416] cursor-pointer scale-105'
-                          : 'bg-white border-[#C99A60] text-[#6E4B2E] hover:bg-[#FFF6DE] cursor-pointer'
-                        : 'bg-[#EFE8DC]/75 border-[#C4B49A] text-[#9A8A72] cursor-not-allowed'
-                    }`}
-                  >
-                    <span>{g.emoji}</span>
-                    <span>{g.name}</span>
-                    {!isUnlocked && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] opacity-85">
-                        <Lock className="w-3 h-3" />
-                        {g.unlockHint.replace('解鎖', '')}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            {/* BOTTOM FULL-WIDTH 5-STAGE CONNECTED NEON PROGRESS TRACK */}
+            <section className="w-full pt-4">
+              <div className="relative">
+                {/* Glowing Horizontal Neon Connector Beam across all 5 nodes */}
+                <div
+                  className="hidden sm:block absolute left-[8%] right-[8%] top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#22D3EE] to-[#C084FC] shadow-[0_0_16px_rgba(56,189,248,0.8)] pointer-events-none"
+                  aria-hidden="true"
+                />
 
-            {/* Primary BATTLE / FIGHT BOSS CTA */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-1 pb-2">
-              <button
-                type="button"
-                onClick={() => startBattle(1)}
-                className={`relative group px-9 sm:px-12 py-3 sm:py-3.5 rounded-[22px] border-[4px] font-extrabold text-2xl sm:text-3xl tracking-wider text-[#FFFBE6] text-stroke-brown flex items-center gap-3 transition-transform hover:scale-105 active:translate-y-1 cursor-pointer ${
-                  isBossStage ? 'border-[#4C1D95]' : 'border-[#8F4E0A]'
-                }`}
-                style={
-                  isBossStage
-                    ? {
-                        background: 'linear-gradient(180deg, #E2A3FF 0%, #9D4EDD 52%, #7B2CBF 100%)',
-                        boxShadow:
-                          '0 7px 0 #4C1D95, 0 12px 26px rgba(123, 44, 191, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.55)',
-                      }
-                    : {
-                        background: 'linear-gradient(180deg, #FFF08C 0%, #FFC833 52%, #F59E12 100%)',
-                        boxShadow:
-                          '0 7px 0 #A85B08, 0 12px 24px rgba(168, 91, 8, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.7)',
-                      }
-                }
-              >
-                <span>{isBossStage ? '👑 開始全卷魔王戰!' : 'BATTLE!'}</span>
-                <span className="inline-flex items-center justify-center text-[#FFFBE6] drop-shadow">▶</span>
-              </button>
-              <span className="font-extrabold text-base sm:text-lg tracking-wide text-white text-stroke-brown-sm">
-                {practiceMode ? '🌿 輕鬆練習 · 全部答完就獲勝!' : '🔥 限時挑戰 · TAP TO FIGHT!'}
-              </span>
-            </div>
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+                  {STAGE_LIST.map((st) => {
+                    const isSelected = gameMode === st.id;
+                    const isBoss = st.id === 'boss';
+                    const stars = progress.stageStars[st.id] || 0;
+                    const txt = STAGE_PILL_TEXT[st.id];
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => switchMode(st.id)}
+                        className={`relative pt-4 pb-3 px-2.5 rounded-2xl border-2 flex flex-col items-center justify-center transition-all duration-200 cursor-pointer ${
+                          isBoss ? 'col-span-2 sm:col-span-1' : ''
+                        } ${
+                          isSelected
+                            ? isBoss
+                              ? 'bg-gradient-to-b from-[#5B21B6]/95 to-[#2E1065]/95 border-[#D8B4FE] text-white shadow-[0_0_24px_rgba(192,132,252,0.75)] -translate-y-1 scale-[1.03]'
+                              : 'bg-gradient-to-b from-[#0369A1]/95 to-[#082F49]/95 border-[#7DD3FC] text-white shadow-[0_0_24px_rgba(56,189,248,0.75)] -translate-y-1 scale-[1.03]'
+                            : isBoss
+                            ? 'bg-[#170A33]/92 border-[#A855F7]/55 text-[#E9D5FF] hover:border-[#D8B4FE] hover:-translate-y-0.5'
+                            : 'bg-[#071A38]/92 border-[#38BDF8]/55 text-[#BAE6FD] hover:border-[#7DD3FC] hover:-translate-y-0.5'
+                        }`}
+                      >
+                        {/* 3 Golden Stars Perched on Top Edge */}
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#061228] border border-[#38BDF8]/40 shadow">
+                          {[0, 1, 2].map((i) => (
+                            <StarIcon
+                              key={i}
+                              filled={i < stars}
+                              className={`w-4 h-4 ${
+                                i < stars
+                                  ? 'drop-shadow-[0_0_6px_rgba(250,204,21,0.8)]'
+                                  : 'opacity-25'
+                              }`}
+                            />
+                          ))}
+                        </div>
+
+                        <span className="font-arcade text-base sm:text-lg tracking-wider leading-tight party-label-stroke">
+                          {isBoss ? '👑 BOSS' : txt.code}
+                        </span>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className="text-sm sm:text-base font-bold leading-tight text-white">
+                            {txt.zh}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
+                              isSelected
+                                ? 'bg-white/20 text-[#FEF08A]'
+                                : 'bg-[#0F274D] text-[#7DD3FC]'
+                            }`}
+                          >
+                            {txt.badge}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
           </main>
         )}
 
-        {/* ================= BATTLE ARENA SCREEN ================= */}
+        {/* ================= STYLE 1: ARCADE BATTLE ARENA SCREEN ================= */}
         {screen === 'battle' && (
           <main
-            className={`flex-1 flex flex-col justify-between gap-2 sm:gap-3 ${
+            className={`flex-1 flex flex-col justify-between gap-3 ${
               stageShake === 'heavy'
                 ? 'anim-stage-heavy'
                 : stageShake === 'light'
@@ -1615,222 +1920,135 @@ export default function App() {
                 : ''
             }`}
           >
-            {/* TOP BATTLE HUD */}
-            <section className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-4 pt-1">
+            {/* SLEEK NEON FIGHTING HUD */}
+            <section className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
               {/* LEFT: PLAYER 1 HUD */}
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="arena-panel rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center gap-2.5">
                 <div
-                  className="relative z-10 w-16 h-16 sm:w-22 sm:h-22 rounded-full border-[4px] shrink-0 flex items-center justify-center overflow-hidden shadow-md"
-                  style={{
-                    background: selectedHero.hudRingBg,
-                    borderColor: selectedHero.hudRingBorder,
-                  }}
+                  className="w-11 h-11 sm:w-13 sm:h-13 rounded-full border-2 border-[#38BDF8] flex items-center justify-center overflow-hidden shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.45)]"
+                  style={{ background: HERO_PORTRAIT_GLOW[selectedHero.id] }}
                 >
-                  <div className="w-[86%] h-[86%] rounded-full bg-[#FFF7D6] border-2 border-[#5A3418]/40 flex items-center justify-center overflow-hidden">
-                    <HeroCharacterSvg id={selectedHero.id} avatarMode className="w-14 h-14 sm:w-20 sm:h-20" />
-                  </div>
+                  <HeroCharacterSvg id={selectedHero.id} avatarMode className="w-10 h-10 sm:w-12 sm:h-12" />
                 </div>
-
-                <div className="flex-1 min-w-0 -ml-3 sm:-ml-4 pl-3 sm:pl-4">
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-1">
-                    <span className="font-extrabold text-base sm:text-xl text-white text-stroke-brown-sm tracking-wide truncate">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="font-arcade font-bold text-sm sm:text-base tracking-wider text-white truncate">
                       {selectedHero.name}
                     </span>
-                    <div className="hidden sm:flex items-center gap-0.5">
-                      {Array.from({ length: selectedHero.stars }).map((_, i) => (
-                        <StarIcon key={i} filled className="w-4 h-4" />
-                      ))}
+                    <div className="flex items-center gap-1 shrink-0">
+                      {auraShieldLeft > 0 && !practiceMode && (
+                        <span className="px-1.5 py-0.5 rounded-md bg-[#FB923C]/25 border border-[#FB923C]/80 text-[#FED7AA] text-[10px] font-bold">
+                          🛡️ 護盾
+                        </span>
+                      )}
+                      {p1Combo > 0 && (
+                        <span className="px-2 py-0.5 rounded-md bg-[#F59E0B]/25 border border-[#FBBF24]/70 text-[#FDE047] font-arcade text-[11px] font-bold tabular-nums">
+                          {p1Combo >= 3 ? `🔥 ×${p1Combo} MAX` : `⚡ ×${p1Combo}`}
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <div
-                    className="rounded-full p-1 border-[3px] border-[#8A5016]"
-                    style={{
-                      background: selectedHero.hudBarBg,
-                      boxShadow: '0 3px 0 rgba(90,52,24,0.35)',
-                    }}
-                  >
-                    <div className="h-4 sm:h-5 rounded-full bg-[#6A3B1E]/65 overflow-hidden relative">
-                      <div
-                        className="absolute inset-y-0 left-0 rounded-full bg-[#FFF099]/90 transition-all duration-700 ease-out"
-                        style={{ width: `${Math.max(0, p1Hp)}%` }}
-                      />
-                      <div
-                        className="relative h-full rounded-full transition-all duration-200"
-                        style={{
-                          width: `${Math.max(0, p1Hp)}%`,
-                          background:
-                            p1Hp > 35
-                              ? 'linear-gradient(180deg, #9BF06B 0%, #4DC248 100%)'
-                              : 'linear-gradient(180deg, #FF9E75 0%, #EB4D3D 100%)',
-                        }}
-                      />
-                      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold text-white drop-shadow tabular-nums">
-                        {p1Hp} / 100
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-1 pl-1">
-                    <HeartBadgeIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                    <div className="flex-1 max-w-[140px] h-2.5 sm:h-3 rounded-full bg-[#7A4A24]/60 border-2 border-[#6B3E1D] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{
-                          width: `${Math.min(100, (p1Combo / 3) * 100)}%`,
-                          background:
-                            p1Combo >= 3
-                              ? 'linear-gradient(90deg, #FFE052 0%, #FF7849 100%)'
-                              : 'linear-gradient(90deg, #98ED6B 0%, #FFE052 100%)',
-                        }}
-                      />
-                    </div>
-                    {p1Combo > 0 && (
-                      <span className="text-xs font-black text-[#FFE866] text-stroke-brown-sm tabular-nums whitespace-nowrap">
-                        {p1Combo >= 3 ? `🔥 ×${p1Combo} MAX` : `⚡ ×${p1Combo}`}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* CENTER: ROUND / BOSS STAGE + WOODEN TIMER + VS */}
-              <div className="flex flex-col items-center">
-                <WoodenTimerPlaque
-                  round={round}
-                  timeLeft={timeLeft}
-                  label={isBossStage ? '👑 WEEK 16 BOSS' : 'WEEK 16 QUIZ'}
-                  bossMode={isBossStage}
-                  practiceMode={practiceMode}
-                />
-                <div className="mt-1.5 select-none leading-none flex items-center font-black text-3xl sm:text-4xl tracking-tight">
-                  <span
-                    className="inline-block -rotate-6 text-[#FF6B8B]"
-                    style={{
-                      WebkitTextStroke: '3px #FFFFFF',
-                      paintOrder: 'stroke fill',
-                      filter: 'drop-shadow(0 3px 0 #5A3418)',
-                    }}
-                  >
-                    V
-                  </span>
-                  <span
-                    className="inline-block rotate-6 -ml-1 text-[#45C7F2]"
-                    style={{
-                      WebkitTextStroke: '3px #FFFFFF',
-                      paintOrder: 'stroke fill',
-                      filter: 'drop-shadow(0 3px 0 #5A3418)',
-                    }}
-                  >
-                    S
-                  </span>
-                </div>
-              </div>
-
-              {/* RIGHT: BOT / BOSS OPPONENT HUD */}
-              <div className="flex items-center gap-2 sm:gap-3 flex-row-reverse">
-                <div
-                  className="relative z-10 w-16 h-16 sm:w-22 sm:h-22 rounded-full border-[4px] shrink-0 flex items-center justify-center overflow-hidden shadow-md"
-                  style={{
-                    background: botHero.hudRingBg,
-                    borderColor: botHero.hudRingBorder,
-                  }}
-                >
-                  <div className="w-[86%] h-[86%] rounded-full bg-[#FFF5F9] border-2 border-[#5A3418]/40 flex items-center justify-center overflow-hidden">
-                    <HeroCharacterSvg id={botHero.id} avatarMode flip className="w-14 h-14 sm:w-20 sm:h-20" />
-                  </div>
-                </div>
-
-                <div className="flex-1 min-w-0 -mr-3 sm:-mr-4 pr-3 sm:pr-4 text-right">
-                  <div className="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap mb-1">
-                    {isBossStage ? (
-                      <span className="px-2 py-0.5 rounded-full bg-gradient-to-b from-[#FFE066] to-[#F59E0B] border-2 border-[#5A3418] text-[10px] sm:text-xs font-black text-[#5A3418]">
-                        👑 BOSS
-                      </span>
-                    ) : (
-                      <div className="hidden sm:flex items-center gap-0.5">
-                        {Array.from({ length: botHero.stars }).map((_, i) => (
-                          <StarIcon key={i} filled className="w-4 h-4" />
-                        ))}
-                      </div>
-                    )}
-                    <span className="font-extrabold text-base sm:text-xl text-white text-stroke-brown-sm tracking-wide truncate">
-                      {botHero.name}
+                  <div className="h-3.5 rounded-full bg-[#07152E] border border-[#38BDF8]/35 overflow-hidden relative">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${Math.max(0, p1Hp)}%`,
+                        background:
+                          p1Hp > 35
+                            ? 'linear-gradient(90deg, #38BDF8 0%, #34D399 100%)'
+                            : 'linear-gradient(90deg, #F97316 0%, #EF4444 100%)',
+                      }}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center font-arcade text-[10px] font-bold text-white drop-shadow tabular-nums">
+                      {p1Hp} / 100
                     </span>
                   </div>
-                  <div
-                    className="rounded-full p-1 border-[3px]"
-                    style={{
-                      background: botHero.hudBarBg,
-                      borderColor: isBossStage ? '#4C1D95' : '#964264',
-                      boxShadow: '0 3px 0 rgba(90,52,24,0.35)',
-                    }}
-                  >
-                    <div className="h-4 sm:h-5 rounded-full bg-[#6A3B1E]/65 overflow-hidden relative flex justify-end">
+                </div>
+              </div>
+
+              {/* CENTER: NEON VS / COUNTDOWN PLAQUE */}
+              <div className="flex flex-col items-center justify-center px-1">
+                <div
+                  className={`px-3.5 py-1.5 rounded-xl border-2 font-arcade font-bold text-base sm:text-lg tracking-wider tabular-nums ${
+                    !practiceMode && timeLeft <= 10
+                      ? 'bg-[#7F1D1D]/85 border-[#F87171] text-[#FECACA] animate-pulse shadow-[0_0_16px_rgba(248,113,113,0.6)]'
+                      : isBossStage
+                      ? 'bg-[#3B0764]/85 border-[#C084FC] text-[#E9D5FF] shadow-[0_0_16px_rgba(192,132,252,0.5)]'
+                      : 'bg-[#0B1F42]/90 border-[#38BDF8]/75 text-[#7DD3FC] shadow-[0_0_16px_rgba(56,189,248,0.4)]'
+                  }`}
+                >
+                  {practiceMode ? 'VS' : `⏱ ${timeLeft}`}
+                </div>
+              </div>
+
+              {/* RIGHT: OPPONENT / BOSS HUD */}
+              <div className="arena-panel rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center gap-2.5 flex-row-reverse">
+                <div
+                  className={`w-11 h-11 sm:w-13 sm:h-13 rounded-full border-2 flex items-center justify-center overflow-hidden shrink-0 ${
+                    isBossStage
+                      ? 'border-[#C084FC] shadow-[0_0_14px_rgba(192,132,252,0.65)]'
+                      : 'border-[#F472B6] shadow-[0_0_12px_rgba(244,114,182,0.45)]'
+                  }`}
+                  style={{ background: HERO_PORTRAIT_GLOW[botHero.id] || HERO_PORTRAIT_GLOW.bunny }}
+                >
+                  <HeroCharacterSvg id={botHero.id} avatarMode flip className="w-10 h-10 sm:w-12 sm:h-12" />
+                </div>
+                <div className="flex-1 min-w-0 text-right">
+                  <div className="flex items-center justify-between gap-1 mb-1 flex-row-reverse">
+                    <span className="font-arcade font-bold text-sm sm:text-base tracking-wider text-white truncate">
+                      {isBossStage ? '👑 ' : ''}
+                      {botHero.name}
+                    </span>
+                    {botWarning && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#E11D48]/30 border border-[#FB7185] text-[#FDA4AF] text-[10px] font-black animate-pulse shrink-0">
+                        ⚡ INCOMING!
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-3.5 rounded-full bg-[#07152E] border border-[#38BDF8]/35 overflow-hidden relative flex justify-end">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${Math.max(0, (botHp / Math.max(1, botMaxHp)) * 100)}%`,
+                        background: isBossStage
+                          ? bossEnraged
+                            ? 'linear-gradient(90deg, #FB7185 0%, #E11D48 100%)'
+                            : 'linear-gradient(90deg, #E879F9 0%, #9333EA 100%)'
+                          : 'linear-gradient(90deg, #FB7185 0%, #F43F5E 100%)',
+                      }}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center font-arcade text-[10px] font-bold text-white drop-shadow tabular-nums">
+                      {botHp} / {botMaxHp}
+                    </span>
+                  </div>
+                  {!practiceMode && (
+                    <div className="mt-1 h-1.5 rounded-full bg-[#07152E] overflow-hidden flex justify-end">
                       <div
-                        className="absolute inset-y-0 right-0 rounded-full bg-[#FFF099]/90 transition-all duration-700 ease-out"
-                        style={{ width: `${Math.max(0, (botHp / Math.max(1, botMaxHp)) * 100)}%` }}
-                      />
-                      <div
-                        className="relative h-full rounded-full transition-all duration-200"
+                        className="h-full rounded-full transition-all duration-150"
                         style={{
-                          width: `${Math.max(0, (botHp / Math.max(1, botMaxHp)) * 100)}%`,
-                          background: isBossStage
-                            ? bossEnraged
-                              ? 'linear-gradient(180deg, #FF7B54 0%, #D9264E 100%)'
-                              : 'linear-gradient(180deg, #D58CFF 0%, #9333EA 100%)'
-                            : botHp > 35
-                            ? 'linear-gradient(180deg, #9BF06B 0%, #4DC248 100%)'
-                            : 'linear-gradient(180deg, #FF9E75 0%, #EB4D3D 100%)',
+                          width: `${Math.min(100, botCharge)}%`,
+                          background: botWarning ? '#FB7185' : '#F472B6',
                         }}
                       />
-                      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold text-white drop-shadow tabular-nums">
-                        {botHp} / {botMaxHp}
-                      </span>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-end gap-1.5 mt-1 pr-1">
-                    {practiceMode ? (
-                      <span className="text-[11px] font-black text-[#D4FFBA] text-stroke-brown-sm whitespace-nowrap">
-                        🌿 安心練習中
-                      </span>
-                    ) : (
-                      <>
-                        {botWarning && (
-                          <span className="text-xs font-black text-[#FF859D] text-stroke-brown-sm animate-pulse whitespace-nowrap">
-                            ⚡ INCOMING!
-                          </span>
-                        )}
-                        <div className="flex-1 max-w-[140px] h-2.5 sm:h-3 rounded-full bg-[#7A4A24]/60 border-2 border-[#6B3E1D] overflow-hidden flex justify-end">
-                          <div
-                            className="h-full rounded-full transition-all duration-150"
-                            style={{
-                              width: `${Math.min(100, botCharge)}%`,
-                              background: botWarning
-                                ? 'linear-gradient(90deg, #FF5E5B 0%, #FFD447 100%)'
-                                : 'linear-gradient(90deg, #FF9AB8 0%, #FF6B8B 100%)',
-                            }}
-                          />
-                        </div>
-                      </>
-                    )}
-                    <HeartBadgeIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                  </div>
+                  )}
                 </div>
               </div>
             </section>
 
-            {/* CENTER FACE-OFF STAGE */}
-            <section className="relative flex items-end justify-around min-h-[145px] sm:min-h-[185px] px-2 sm:px-12 pb-1">
+            {/* COMPACT NEON ARENA FACE-OFF STAGE */}
+            <section className="relative flex items-end justify-around min-h-[125px] sm:min-h-[155px] px-4 sm:px-14">
               {moveCallout && (
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 z-30 pointer-events-none anim-move-banner">
                   <div
-                    className="px-4 py-1 rounded-full border-[3px] border-[#5A3418] font-black text-xs sm:text-base text-white text-stroke-brown-sm whitespace-nowrap shadow-md"
+                    className="px-4 py-1 rounded-full border border-white/60 font-arcade font-bold text-xs sm:text-sm tracking-wider text-white whitespace-nowrap shadow-[0_0_16px_rgba(56,189,248,0.5)]"
                     style={{
                       background:
                         moveCallout.tone === 'blue'
-                          ? 'linear-gradient(90deg, #4CC4FF 0%, #7C8CFF 100%)'
+                          ? 'linear-gradient(90deg, #0EA5E9 0%, #6366F1 100%)'
                           : moveCallout.tone === 'pink'
-                          ? 'linear-gradient(90deg, #FF7A99 0%, #FF9B6B 100%)'
-                          : 'linear-gradient(90deg, #FFD34D 0%, #FF8A3D 100%)',
+                          ? 'linear-gradient(90deg, #F43F5E 0%, #F97316 100%)'
+                          : 'linear-gradient(90deg, #F59E0B 0%, #EAB308 100%)',
                     }}
                   >
                     {moveCallout.text}
@@ -1838,18 +2056,10 @@ export default function App() {
                 </div>
               )}
 
-              {/* LEFT HERO WITH WEARABLE GEAR */}
+              {/* LEFT HERO ON CYBER RING */}
               <div className="relative flex flex-col items-center">
-                {p1Combo >= 2 && !battleOver && (
-                  <div
-                    key={p1Combo}
-                    className="absolute -left-2 sm:-left-10 top-2 z-20 px-2.5 py-0.5 rounded-xl border-[2.5px] border-[#5A3418] bg-gradient-to-b from-[#FFE866] to-[#FF9D2E] font-black text-xs sm:text-sm text-white text-stroke-brown-sm anim-combo-pop whitespace-nowrap"
-                  >
-                    {p1Combo} COMBO!
-                  </div>
-                )}
                 {damagePopup?.side === 'p1' && (
-                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 z-30 font-black text-xl sm:text-2xl text-[#FF5E5B] text-stroke-brown-sm anim-dmg whitespace-nowrap">
+                  <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-30 font-arcade font-bold text-lg sm:text-xl text-[#FB7185] anim-dmg whitespace-nowrap">
                     {damagePopup.text}
                   </div>
                 )}
@@ -1867,19 +2077,19 @@ export default function App() {
                   <HeroWithGear
                     id={selectedHero.id}
                     gear={activeGear}
-                    className="w-30 h-30 sm:w-40 sm:h-40 drop-shadow-[0_10px_8px_rgba(60,35,15,0.22)]"
+                    className="w-26 h-26 sm:w-34 sm:h-34 drop-shadow-[0_10px_14px_rgba(0,0,0,0.65)]"
                   />
                 </div>
-                <div className="w-24 sm:w-32 h-4 rounded-full bg-[#3E6B29]/28 -mt-3 blur-[1px]" />
+                <div className="w-24 sm:w-32 h-3.5 rounded-full border border-[#38BDF8]/70 bg-[#0EA5E9]/25 shadow-[0_0_14px_rgba(56,189,248,0.55)] -mt-2" />
               </div>
 
-              {/* CENTER FX */}
+              {/* CENTER COMBAT FX */}
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none flex items-center justify-center">
                 {projectile && (
                   <div
                     className={`absolute ${
                       projectile.dir === 'right' ? 'anim-fly-right' : 'anim-fly-left'
-                    } ${projectile.superSize ? 'text-6xl sm:text-7xl' : 'text-4xl sm:text-5xl'} drop-shadow-md`}
+                    } ${projectile.superSize ? 'text-5xl sm:text-6xl' : 'text-3xl sm:text-4xl'} drop-shadow-[0_0_12px_rgba(255,255,255,0.6)]`}
                   >
                     {projectile.icon}
                   </div>
@@ -1887,20 +2097,10 @@ export default function App() {
                 {poofFx && <PoofBurstSvg label={poofFx.label} variant={poofFx.variant} />}
               </div>
 
-              {/* RIGHT OPPONENT / BOSS */}
+              {/* RIGHT OPPONENT / BOSS ON CYBER RING */}
               <div className="relative flex flex-col items-center">
-                {bossEnraged && !botWarning && !battleOver && (
-                  <div className="absolute -top-3 right-0 sm:-right-4 z-20 px-2.5 py-0.5 rounded-full border-[2.5px] border-[#5A3418] bg-gradient-to-b from-[#FF8B3D] to-[#E11D48] font-black text-xs text-white text-stroke-brown-sm animate-pulse whitespace-nowrap">
-                    🔥 BOSS RAGE!
-                  </div>
-                )}
-                {botWarning && (
-                  <div className="absolute -top-2 right-0 sm:-right-4 z-20 px-2.5 py-0.5 rounded-full border-[2.5px] border-[#5A3418] bg-gradient-to-b from-[#FF8AA2] to-[#FF526B] font-black text-xs text-white text-stroke-brown-sm animate-bounce whitespace-nowrap">
-                    ⚡ 格擋時機!
-                  </div>
-                )}
                 {damagePopup?.side === 'bot' && (
-                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 z-30 font-black text-xl sm:text-2xl text-[#FFE047] text-stroke-brown-sm anim-dmg whitespace-nowrap">
+                  <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-30 font-arcade font-bold text-lg sm:text-xl text-[#FDE047] anim-dmg whitespace-nowrap">
                     {damagePopup.text}
                   </div>
                 )}
@@ -1920,768 +2120,677 @@ export default function App() {
                     flip
                     className={
                       isBossStage
-                        ? `w-36 h-36 sm:w-48 sm:h-48 ${
+                        ? `w-30 h-30 sm:w-40 sm:h-40 ${
                             bossEnraged
-                              ? 'drop-shadow-[0_0_18px_rgba(255,90,60,0.85)]'
-                              : 'drop-shadow-[0_12px_12px_rgba(76,29,149,0.35)]'
+                              ? 'drop-shadow-[0_0_20px_rgba(244,63,94,0.8)]'
+                              : 'drop-shadow-[0_0_18px_rgba(192,132,252,0.6)]'
                           }`
-                        : 'w-30 h-30 sm:w-40 sm:h-40 drop-shadow-[0_10px_8px_rgba(60,35,15,0.22)]'
+                        : 'w-26 h-26 sm:w-34 sm:h-34 drop-shadow-[0_10px_14px_rgba(0,0,0,0.65)]'
                     }
                   />
                 </div>
                 <div
-                  className={`${
-                    isBossStage ? 'w-32 sm:w-40' : 'w-24 sm:w-32'
-                  } h-4 rounded-full bg-[#3E6B29]/28 -mt-3 blur-[1px]`}
+                  className={`w-24 sm:w-32 h-3.5 rounded-full border -mt-2 ${
+                    isBossStage
+                      ? 'border-[#C084FC]/80 bg-[#9333EA]/30 shadow-[0_0_16px_rgba(192,132,252,0.65)]'
+                      : 'border-[#F472B6]/70 bg-[#EC4899]/25 shadow-[0_0_14px_rgba(244,114,182,0.5)]'
+                  }`}
                 />
               </div>
             </section>
 
-            {/* BOTTOM WOODEN VINE-WRAPPED BOARD */}
-            <section className="pb-2">
-              <VineSpellBoard
-                title={boardTitle}
-                progressText={
-                  !battleOver
-                    ? `第 ${Math.min(correctCount + 1, totalRoundQuestions)} / ${totalRoundQuestions} 題`
-                    : undefined
-                }
-                shake={boardShake}
-              >
-                {/* 2.5s PEEK MEMORY FLASHCARD OVERLAY (Part A & Part C) */}
-                {peekVisible &&
-                  !battleOver &&
-                  (currentQuestion.kind === 'partA' || currentQuestion.kind === 'partC') && (
-                    <div className="mb-3 px-4 py-2.5 rounded-2xl border-[3px] border-[#E09B1F] bg-gradient-to-b from-[#FFFBE0] to-[#FFEBA3] flex flex-wrap items-center justify-center gap-3 shadow-md anim-slot-pop">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#E09B1F] text-white text-xs font-black">
-                        👀 用心記住！字卡收起後才能作答 (2.5秒)
-                      </span>
-                      <span className="font-black text-2xl sm:text-3xl text-[#4A2E1B] tracking-wide">
-                        {currentQuestion.kind === 'partA'
-                          ? fillData.cleanWord.toLowerCase()
-                          : currentQuestion.item.fullAnswer}
+            {/* ================= STYLE 1: GLOWING COMMAND DECK (QUIZ PANEL) ================= */}
+            <section
+              className={`arena-panel w-full rounded-[26px] px-5 sm:px-8 py-5 sm:py-6 mb-1 ${
+                boardShake ? 'anim-shake' : ''
+              }`}
+            >
+              {/* 2.5s PEEK MEMORY FLASHCARD OVERLAY */}
+              {peekVisible &&
+                !battleOver &&
+                (currentQuestion.kind === 'partA' || currentQuestion.kind === 'partC') && (
+                  <div className="mb-4 px-4 py-2.5 rounded-2xl border border-[#FBBF24]/80 bg-[#F59E0B]/20 flex flex-wrap items-center justify-center gap-3 anim-slot-pop shadow-[0_0_18px_rgba(251,191,36,0.28)]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FBBF24] text-[#1E1B18] text-xs font-black">
+                      👀 記住它！2.5 秒後收起
+                    </span>
+                    <span className="font-black text-2xl sm:text-3xl text-[#FEF08A] tracking-wide">
+                      {currentQuestion.kind === 'partA'
+                        ? fillData.cleanWord.toLowerCase()
+                        : currentQuestion.item.fullAnswer}
+                    </span>
+                  </div>
+                )}
+
+              {battleOver ? (
+                /* VICTORY / RETRY CARD */
+                <div className="flex flex-col items-center text-center py-3 gap-3.5">
+                  {battleOver === 'win' && (
+                    <div className="flex items-center justify-center gap-2 anim-slot-pop">
+                      {[0, 1, 2].map((i) => (
+                        <StarIcon
+                          key={i}
+                          filled={i < earnedStars}
+                          className={`w-11 h-11 sm:w-12 sm:h-12 ${
+                            i < earnedStars
+                              ? 'drop-shadow-[0_0_10px_rgba(250,204,21,0.7)]'
+                              : 'opacity-25'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  <h2 className="m-0 font-arcade text-2xl sm:text-3xl font-bold tracking-wide text-white arena-glow-text">
+                    {battleOver === 'win'
+                      ? isBossStage
+                        ? `🏆 ${selectedHero.name} 稱霸 WEEK 16 全卷大魔王！`
+                        : earnedStars === 3
+                        ? `🌟 PERFECT CLEAR! 滿星通關！`
+                        : `🎉 STAGE CLEAR! 過關成功！`
+                      : `💪 TRY AGAIN! 再戰一場！`}
+                  </h2>
+
+                  {newlyUnlockedGear.length > 0 && (
+                    <div className="px-4 py-2 rounded-xl border border-[#FBBF24]/80 bg-[#F59E0B]/20 font-bold text-sm text-[#FEF08A] anim-combo-pop">
+                      🎁 解鎖新裝備：
+                      {newlyUnlockedGear
+                        .map((gid) => {
+                          const cfg = HERO_GEARS.find((g) => g.id === gid);
+                          return cfg ? `${cfg.emoji} ${cfg.name}` : gid;
+                        })
+                        .join('、')}
+                    </div>
+                  )}
+
+                  <p className="text-sm font-bold text-[#BAE6FD] m-0">
+                    完成 <span className="text-[#FDE047]">{correctCount} / {totalRoundQuestions}</span> 題 ·
+                    偷看 {peeksUsed} 次 · 提示 {hintsUsed} 次 · 失誤 {roundMistakes} 次
+                  </p>
+
+                  {reviewItems.length > 0 && (
+                    <div className="px-4 py-1.5 rounded-xl bg-[#0F274D] border border-[#38BDF8]/35 text-xs sm:text-sm font-bold text-[#E0F2FE] max-w-full">
+                      📝 建議複習：{reviewItems.join('、')}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-center gap-3 mt-1">
+                    {battleOver === 'win' && nextStageMeta && (
+                      <button
+                        type="button"
+                        onClick={() => startBattle(1, nextStageMeta.id)}
+                        className={`px-6 py-2.5 rounded-xl border-2 font-bold text-base text-white cursor-pointer transition-transform hover:scale-105 ${
+                          nextStageMeta.id === 'boss'
+                            ? 'bg-gradient-to-b from-[#C084FC] to-[#7C3AED] border-[#E9D5FF] shadow-[0_0_18px_rgba(168,85,247,0.5)]'
+                            : 'bg-gradient-to-b from-[#34D399] to-[#059669] border-[#A7F3D0] shadow-[0_0_18px_rgba(52,211,153,0.45)]'
+                        }`}
+                      >
+                        下一關：{nextStageMeta.shortLabel} ▶
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => startBattle(battleOver === 'win' ? round + 1 : round)}
+                      className="px-6 py-2.5 rounded-xl border-2 border-[#FEF08A] bg-gradient-to-b from-[#FEF08A] to-[#F59E0B] font-bold text-base text-[#3B1F06] cursor-pointer transition-transform hover:scale-105 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
+                    >
+                      再玩一次 ▶
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClick();
+                        setScreen('lobby');
+                      }}
+                      className="px-5 py-2.5 rounded-xl border border-[#38BDF8]/55 bg-[#0F274D] font-bold text-base text-[#E0F2FE] cursor-pointer hover:bg-[#173A70]"
+                    >
+                      回選角畫面
+                    </button>
+                  </div>
+                </div>
+              ) : currentQuestion.kind === 'partA' ? (
+                /* ================= PART A: SPELLING ================= */
+                <div className="flex flex-col gap-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-13 h-13 rounded-2xl bg-[#0F274D] border border-[#38BDF8]/45 flex items-center justify-center text-3xl select-none shadow-inner">
+                        {currentQuestion.item.emoji || '⭐'}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => speakWord(fillData.cleanWord)}
+                        aria-label="再聽一次發音"
+                        className="w-11 h-11 rounded-xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] border border-[#BAE6FD] text-white flex items-center justify-center shadow-[0_0_14px_rgba(56,189,248,0.5)] hover:scale-105 active:translate-y-0.5 transition-transform cursor-pointer shrink-0"
+                      >
+                        <Volume2 className="w-5 h-5 stroke-[2.5]" />
+                      </button>
+                      {currentQuestion.item.meaning && (
+                        <span className="font-bold text-lg sm:text-xl text-white">
+                          {currentQuestion.item.meaning}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={triggerPeek}
+                        disabled={wordPeeksLeft <= 0 || peekVisible}
+                        className="h-9 px-3 rounded-xl bg-[#F59E0B]/20 border border-[#FBBF24]/65 text-[#FEF08A] font-bold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-[#F59E0B]/35 disabled:opacity-35 cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>偷看 {wordPeeksLeft}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAutoNextHint}
+                        disabled={wordHintsLeft <= 0 || activeHintTileId !== null || peekVisible}
+                        className="h-9 px-3 rounded-xl bg-[#0EA5E9]/20 border border-[#38BDF8]/65 text-[#BAE6FD] font-bold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-[#0EA5E9]/35 disabled:opacity-35 cursor-pointer"
+                      >
+                        <Lightbulb className="w-4 h-4" />
+                        <span className="tabular-nums">
+                          {activeHintTileId !== null ? '已提示' : `提示 ${wordHintsLeft}`}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Exact Exam Blank Slots */}
+                  <div className="flex flex-wrap items-center justify-center gap-2 py-2">
+                    {fillData.prefix && <LockedArticleTile text={fillData.prefix} />}
+                    {fillData.groups.map((grp, gIdx) => (
+                      <div
+                        key={gIdx}
+                        className="flex flex-wrap items-center justify-center gap-1.5 mr-2.5 last:mr-0"
+                      >
+                        {grp.map((slot, cIdx) => {
+                          if (!slot.blank) {
+                            return (
+                              <div
+                                key={cIdx}
+                                className="w-9 h-12 sm:w-11 sm:h-14 rounded-2xl border-2 border-[#FDE68A] bg-gradient-to-b from-[#FFFBEB] to-[#FDE68A] font-bold text-2xl sm:text-3xl text-[#3B1F06] lowercase leading-none flex items-center justify-center select-none shadow-[0_4px_0_#B45309]"
+                              >
+                                {slot.ch}
+                              </div>
+                            );
+                          }
+                          const ent = fillTyped[slot.blankOrder];
+                          const isNext = slot.blankOrder === fillTyped.length;
+                          const theme = ent
+                            ? PUZZLE_THEMES[ent.themeIdx % PUZZLE_THEMES.length]
+                            : null;
+                          return ent && theme ? (
+                            <div
+                              key={cIdx}
+                              className="w-10 h-12 sm:w-12 sm:h-14 rounded-2xl border-2 font-black text-2xl sm:text-3xl lowercase leading-none flex items-center justify-center anim-slot-pop select-none shadow-md"
+                              style={{
+                                background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
+                                borderColor: theme.stroke,
+                                color: theme.textColor,
+                              }}
+                            >
+                              {ent.ch}
+                            </div>
+                          ) : (
+                            <div
+                              key={cIdx}
+                              className={`w-10 h-12 sm:w-12 sm:h-14 rounded-2xl border-2 border-dashed flex items-end justify-center pb-2.5 transition-all ${
+                                isNext
+                                  ? 'border-[#38BDF8] bg-[#0EA5E9]/20 shadow-[0_0_14px_rgba(56,189,248,0.45)]'
+                                  : 'border-[#38BDF8]/35 bg-[#071630]'
+                              }`}
+                            >
+                              <span
+                                className={`w-5 h-1 rounded-full ${
+                                  isNext ? 'bg-[#7DD3FC]' : 'bg-[#38BDF8]/40'
+                                }`}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Luminous Letter Bank */}
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-3 border-t border-[#38BDF8]/25">
+                    {fillLetterPool.map((tile) => {
+                      const theme = PUZZLE_THEMES[tile.themeIdx % PUZZLE_THEMES.length];
+                      const isRescue = activeHintTileId === tile.id;
+                      const isWiggle = wrongTileId === tile.id;
+                      return (
+                        <button
+                          key={tile.id}
+                          type="button"
+                          disabled={tile.used || isAnimating || peekVisible}
+                          onClick={() => pickFillLetter(tile)}
+                          className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl border-2 font-black text-2xl sm:text-3xl lowercase leading-none flex items-center justify-center transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-20 disabled:scale-95 cursor-pointer select-none ${
+                            isRescue && !tile.used ? 'anim-rescue-glow ring-4 ring-[#FDE047]' : ''
+                          } ${isWiggle ? 'anim-tile-wiggle' : ''}`}
+                          style={{
+                            background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
+                            borderColor: isRescue ? '#FEF08A' : theme.stroke,
+                            color: theme.textColor,
+                            boxShadow: tile.used || peekVisible ? 'none' : `0 4px 0 ${theme.shadow}`,
+                          }}
+                        >
+                          {tile.ch}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : currentQuestion.kind === 'partB' ? (
+                /* ================= PART B: LISTEN AND CIRCLE ================= */
+                <div className="flex flex-col items-center gap-4">
+                  <div className="w-full flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#0F274D] border border-[#38BDF8]/40">
+                      <span className="text-4xl select-none">{currentQuestion.item.personEmoji}</span>
+                      <span className="text-3xl select-none">{currentQuestion.item.jobEmoji}</span>
+                      <div className="leading-tight">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                            currentQuestion.item.gender === 'he'
+                              ? 'bg-[#0EA5E9]/25 text-[#7DD3FC] border border-[#38BDF8]/45'
+                              : 'bg-[#EC4899]/25 text-[#FBCFE8] border border-[#F472B6]/45'
+                          }`}
+                        >
+                          {currentQuestion.item.gender === 'he' ? '👨 He (男)' : '👩 She (女)'}
+                        </span>
+                        <div className="text-base sm:text-lg font-bold text-white mt-0.5">
+                          {currentQuestion.item.jobTitleZh}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => speakWord(currentQuestion.item.spokenQuestion)}
+                        className="h-11 px-5 rounded-xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] border border-[#BAE6FD] text-white font-bold text-sm sm:text-base flex items-center gap-2 shadow-[0_0_16px_rgba(56,189,248,0.45)] hover:scale-105 cursor-pointer"
+                      >
+                        <Volume2 className="w-5 h-5 stroke-[2.5]" />
+                        <span>再聽一次題目</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playHint();
+                          setListenTranscriptOpen((v) => !v);
+                        }}
+                        className="h-10 px-3.5 rounded-xl bg-[#F59E0B]/20 border border-[#FBBF24]/60 text-[#FEF08A] font-bold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-[#F59E0B]/30 cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>{listenTranscriptOpen ? '隱藏文字' : '看題目字'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {listenTranscriptOpen && (
+                    <div className="px-4 py-1.5 rounded-xl bg-[#F59E0B]/20 border border-[#FBBF24]/60 font-bold text-sm sm:text-base text-[#FEF08A] anim-slot-pop">
+                      🎧 「{currentQuestion.item.spokenQuestion}」
+                    </div>
+                  )}
+
+                  {feedbackTip && (
+                    <div
+                      className={`px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-bold anim-slot-pop ${
+                        feedbackTip.startsWith('✅')
+                          ? 'bg-[#065F46]/65 border-[#34D399] text-[#A7F3D0]'
+                          : 'bg-[#881337]/65 border-[#FB7185] text-[#FECDD3]'
+                      }`}
+                    >
+                      {feedbackTip}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-[680px]">
+                    {currentQuestion.item.options.map((opt, idx) => {
+                      const choiceIdx = idx as 0 | 1;
+                      const st = ARENA_CHOICE_STYLES[idx % ARENA_CHOICE_STYLES.length];
+                      const isPickedCorrect = selectedListenChoice === choiceIdx;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          disabled={isAnimating}
+                          onClick={() => pickListenCircle(choiceIdx)}
+                          className={`py-4 px-5 rounded-2xl border-2 font-bold text-xl sm:text-2xl text-white flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 cursor-pointer ${
+                            isPickedCorrect
+                              ? 'ring-3 ring-[#34D399] shadow-[0_0_20px_rgba(52,211,153,0.5)]'
+                              : 'hover:shadow-[0_0_18px_rgba(56,189,248,0.3)]'
+                          }`}
+                          style={{
+                            background: isPickedCorrect
+                              ? 'linear-gradient(180deg, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.6) 100%)'
+                              : st.bg,
+                            borderColor: isPickedCorrect ? '#34D399' : st.border,
+                          }}
+                        >
+                          <span
+                            className="w-8 h-8 rounded-lg font-arcade font-bold text-base flex items-center justify-center shrink-0"
+                            style={{
+                              background: isPickedCorrect ? '#34D399' : st.badgeBg,
+                              color: isPickedCorrect ? '#052E16' : st.badgeText,
+                            }}
+                          >
+                            {opt.label}
+                          </span>
+                          <span>{opt.text}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : currentQuestion.kind === 'partC' ? (
+                /* ================= PART C: ANSWER THE QUESTIONS ================= */
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#0F274D] border border-[#38BDF8]/40">
+                        <span className="text-3xl select-none">{currentQuestion.item.personEmoji}</span>
+                        <span className="text-2xl select-none">{currentQuestion.item.jobEmoji}</span>
+                        <span className="text-sm font-bold text-[#E0F2FE]">
+                          {currentQuestion.item.jobTitleZh}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 font-bold text-lg sm:text-2xl text-white">
+                        <span>
+                          {currentQuestion.item.number}. {currentQuestion.item.question}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => speakWord(currentQuestion.item.question)}
+                          title="朗讀問句"
+                          className="w-9 h-9 rounded-xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] border border-[#BAE6FD] text-white flex items-center justify-center shadow-[0_0_12px_rgba(56,189,248,0.45)] hover:scale-105 cursor-pointer shrink-0"
+                        >
+                          <Volume2 className="w-4 h-4 stroke-[2.5]" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={triggerPeek}
+                        disabled={wordPeeksLeft <= 0 || peekVisible}
+                        className="h-9 px-3 rounded-xl bg-[#F59E0B]/20 border border-[#FBBF24]/65 text-[#FEF08A] font-bold text-xs sm:text-sm flex items-center gap-1.5 disabled:opacity-35 cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>偷看 {wordPeeksLeft}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAutoNextHint}
+                        disabled={wordHintsLeft <= 0 || activeHintTileId !== null || peekVisible}
+                        className="h-9 px-3 rounded-xl bg-[#0EA5E9]/20 border border-[#38BDF8]/65 text-[#BAE6FD] font-bold text-xs sm:text-sm flex items-center gap-1.5 disabled:opacity-35 cursor-pointer"
+                      >
+                        <Lightbulb className="w-4 h-4" />
+                        <span className="tabular-nums">
+                          {activeHintTileId !== null ? '已提示' : `提示 ${wordHintsLeft}`}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Glowing Sentence Answer Line */}
+                  <div className="flex flex-wrap items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-[#071630] border border-[#38BDF8]/30">
+                    {currentQuestion.item.answerTokens.map((_, idx) => {
+                      const placed = qaPlaced[idx];
+                      const isNext = idx === qaPlaced.length;
+                      const theme = placed
+                        ? PUZZLE_THEMES[placed.themeIdx % PUZZLE_THEMES.length]
+                        : null;
+                      return placed && theme ? (
+                        <div
+                          key={idx}
+                          className="px-4 py-2 rounded-2xl border-2 font-black text-xl sm:text-2xl leading-none anim-slot-pop select-none shadow-md"
+                          style={{
+                            background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
+                            borderColor: theme.stroke,
+                            color: theme.textColor,
+                          }}
+                        >
+                          {placed.text}
+                        </div>
+                      ) : (
+                        <div
+                          key={idx}
+                          className={`min-w-[84px] sm:min-w-[100px] h-11 rounded-2xl border-2 border-dashed flex items-end justify-center pb-2 px-3 ${
+                            isNext
+                              ? 'border-[#38BDF8] bg-[#0EA5E9]/20 shadow-[0_0_12px_rgba(56,189,248,0.4)]'
+                              : 'border-[#38BDF8]/30 bg-[#0B1F42]/70'
+                          }`}
+                        >
+                          <span
+                            className={`w-10 h-1 rounded-full ${
+                              isNext ? 'bg-[#7DD3FC]' : 'bg-[#38BDF8]/35'
+                            }`}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {feedbackTip && (
+                    <div className="text-center">
+                      <span className="inline-block px-4 py-1.5 rounded-xl bg-[#881337]/65 border border-[#FB7185] text-xs sm:text-sm font-bold text-[#FECDD3] anim-slot-pop">
+                        {feedbackTip}
                       </span>
                     </div>
                   )}
 
-                {battleOver ? (
-                  /* VICTORY HONOR CERTIFICATE / RETRY CARD */
-                  <div className="flex flex-col items-center text-center py-2 gap-3">
-                    {battleOver === 'win' && (
-                      <div className="flex items-center justify-center gap-2 anim-slot-pop">
-                        {[0, 1, 2].map((i) => (
-                          <StarIcon
-                            key={i}
-                            filled={i < earnedStars}
-                            className={`w-11 h-11 sm:w-13 sm:h-13 ${
-                              i < earnedStars
-                                ? 'drop-shadow-[0_4px_6px_rgba(245,158,11,0.5)]'
-                                : 'opacity-45'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="text-2xl sm:text-4xl font-extrabold text-[#5A3418]">
-                      {battleOver === 'win'
-                        ? isBossStage
-                          ? `🏆 ${selectedHero.name} 稱霸 Week 16 全卷大魔王！`
-                          : earnedStars === 3
-                          ? `🌟 太神啦！${selectedHero.name} 滿星通關！`
-                          : `🎉 ${selectedHero.name} 過關成功！`
-                        : `💪 再試一次，${selectedHero.name}！`}
-                    </div>
-
-                    {newlyUnlockedGear.length > 0 && (
-                      <div className="px-4 py-2 rounded-2xl border-[3px] border-[#D97706] bg-gradient-to-r from-[#FFF3B0] via-[#FFE066] to-[#FFF3B0] font-black text-sm sm:text-base text-[#5A3418] shadow-sm anim-combo-pop">
-                        🎁 解鎖並穿戴新裝備：
-                        {newlyUnlockedGear
-                          .map((gid) => {
-                            const cfg = HERO_GEARS.find((g) => g.id === gid);
-                            return cfg ? `${cfg.emoji} ${cfg.name}` : gid;
-                          })
-                          .join('、')}
-                        ！
-                      </div>
-                    )}
-
-                    <p className="text-sm sm:text-base font-bold text-[#7A5433] m-0">
-                      已完成題數：
-                      <span className="text-[#D97706] tabular-nums">
-                        {correctCount} / {totalRoundQuestions}
-                      </span>
-                      {' · '}
-                      偷看：<span className="text-[#26689E] tabular-nums">{peeksUsed} 次</span>
-                      {' · '}
-                      提示燈：<span className="text-[#7C3AED] tabular-nums">{hintsUsed} 次</span>
-                      {' · '}
-                      失誤：<span className="text-[#D94862] tabular-nums">{roundMistakes} 次</span>
-                      {' · '}
-                      累計勝場：<span className="text-[#2F9E44] tabular-nums">{progress.totalWins}</span>
-                    </p>
-
-                    {reviewItems.length > 0 && (
-                      <div className="px-4 py-1.5 rounded-2xl border-2 border-[#E0A96D] bg-[#FFF8E6] text-xs sm:text-sm font-extrabold text-[#6E4420] max-w-full">
-                        📝 考前加強複習：{reviewItems.join('、')}
-                      </div>
-                    )}
-
-                    {battleOver === 'win' && earnedStars < 3 && (
-                      <p className="text-xs font-extrabold text-[#9A5D1F] m-0">
-                        💡 小秘訣：不偷看、不用提示燈、失誤 2 次以內就能拿到 ⭐⭐⭐ 滿星喔！
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-center gap-3 mt-1">
-                      {battleOver === 'win' && nextStageMeta && (
+                  {/* Word Tile Bank */}
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-[#38BDF8]/25">
+                    {qaTokenPool.map((tile) => {
+                      const theme = PUZZLE_THEMES[tile.themeIdx % PUZZLE_THEMES.length];
+                      const isRescue = activeHintTileId === tile.id;
+                      const isWiggle = wrongTileId === tile.id;
+                      return (
                         <button
+                          key={tile.id}
                           type="button"
-                          onClick={() => startBattle(1, nextStageMeta.id)}
-                          className={`px-6 py-2.5 rounded-2xl border-[3.5px] font-extrabold text-lg text-white text-stroke-brown-sm cursor-pointer transition-transform hover:scale-105 ${
-                            nextStageMeta.id === 'boss' ? 'border-[#4C1D95]' : 'border-[#2C7029]'
-                          }`}
-                          style={
-                            nextStageMeta.id === 'boss'
-                              ? {
-                                  background: 'linear-gradient(180deg, #D58CFF 0%, #9333EA 100%)',
-                                  boxShadow: '0 5px 0 #4C1D95',
-                                }
-                              : {
-                                  background: 'linear-gradient(180deg, #8CE86B 0%, #48BA42 100%)',
-                                  boxShadow: '0 5px 0 #2C7029',
-                                }
-                          }
+                          disabled={tile.used || isAnimating || peekVisible}
+                          onClick={() => pickQaToken(tile)}
+                          className={`px-4 sm:px-5 h-12 rounded-2xl border-2 font-black text-lg sm:text-xl leading-none flex items-center justify-center transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-20 disabled:scale-95 cursor-pointer select-none ${
+                            isRescue && !tile.used ? 'anim-rescue-glow ring-4 ring-[#FDE047]' : ''
+                          } ${isWiggle ? 'anim-tile-wiggle' : ''}`}
+                          style={{
+                            background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
+                            borderColor: isRescue ? '#FEF08A' : theme.stroke,
+                            color: theme.textColor,
+                            boxShadow: tile.used || peekVisible ? 'none' : `0 4px 0 ${theme.shadow}`,
+                          }}
                         >
-                          下一關：{nextStageMeta.label} ▶
+                          {tile.text}
                         </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => startBattle(battleOver === 'win' ? round + 1 : round)}
-                        className="px-6 py-2.5 rounded-2xl border-[3.5px] border-[#8F4E0A] font-extrabold text-lg text-[#FFFBE6] text-stroke-brown-sm cursor-pointer transition-transform hover:scale-105"
-                        style={{
-                          background: 'linear-gradient(180deg, #FFF08C 0%, #FFC233 100%)',
-                          boxShadow: '0 5px 0 #A85B08',
-                        }}
-                      >
-                        {battleOver === 'win' ? '再玩一次衝 ⭐⭐⭐ ▶' : 'PLAY AGAIN ▶'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playClick();
-                          setScreen('lobby');
-                        }}
-                        className="px-5 py-2.5 rounded-2xl border-[3px] border-[#5A3418] bg-[#FFFDF7] font-extrabold text-base text-[#5A3418] cursor-pointer hover:bg-[#FFF0CC] shadow-[0_4px_0_#5A3418]"
-                      >
-                        回首頁選關卡
-                      </button>
-                    </div>
+                      );
+                    })}
                   </div>
-                ) : currentQuestion.kind === 'partA' ? (
-                  /* ================= PART A: SPELLING (EXACT EXAM BLANKS!) ================= */
-                  <div className="flex flex-col gap-4">
-                    <div className="flex flex-col lg:flex-row items-center justify-center gap-3 sm:gap-4">
-                      {/* Clue + Peek Cluster */}
-                      <div className="flex items-center gap-2 shrink-0 flex-wrap justify-center">
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-[3px] border-[#42A8F2] bg-[#EFF9FF] flex items-center justify-center text-3xl sm:text-4xl shadow-inner select-none">
-                          {currentQuestion.item.emoji || '⭐'}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => speakWord(fillData.cleanWord)}
-                          aria-label="Play word pronunciation"
-                          title="再聽一次發音"
-                          className="w-12 h-12 rounded-full border-[3px] border-[#26689E] text-white flex items-center justify-center transition-transform hover:scale-105 active:translate-y-0.5 cursor-pointer shrink-0"
-                          style={{
-                            background: 'linear-gradient(180deg, #7CD6FF 0%, #319BE8 100%)',
-                            boxShadow: '0 4px 0 #26689E, inset 0 2px 0 rgba(255,255,255,0.55)',
-                          }}
-                        >
-                          <Volume2 className="w-6 h-6 stroke-[2.8]" />
-                        </button>
-                        {currentQuestion.item.meaning && (
-                          <span className="font-extrabold text-lg sm:text-xl text-[#4A2E1B] whitespace-nowrap">
-                            {currentQuestion.item.meaning}
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={triggerPeek}
-                          disabled={wordPeeksLeft <= 0 || peekVisible}
-                          title="每題限偷看 1 次（2.5 秒記憶卡，顯示時鎖住字母）"
-                          className="h-10 px-3 rounded-full border-[2.5px] border-[#9C651C] text-[#5A3418] font-extrabold text-xs sm:text-sm flex items-center gap-1 transition-transform hover:scale-105 active:translate-y-0.5 disabled:opacity-45 disabled:grayscale disabled:cursor-not-allowed cursor-pointer shrink-0"
-                          style={{
-                            background: 'linear-gradient(180deg, #FFF2A6 0%, #FFD257 100%)',
-                            boxShadow: wordPeeksLeft > 0 ? '0 3px 0 #9C651C' : 'none',
-                          }}
-                        >
-                          <Eye className="w-4 h-4 stroke-[2.6]" />
-                          <span>偷看 {wordPeeksLeft}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleAutoNextHint}
-                          disabled={wordHintsLeft <= 0 || activeHintTileId !== null || peekVisible}
-                          aria-label="Highlight next blank"
-                          title="每題限用 2 次：點亮下一個正確字母"
-                          className="h-10 px-3 rounded-full border-[2.5px] border-[#26689E] text-[#1E5685] font-extrabold text-xs sm:text-sm flex items-center gap-1 transition-transform hover:scale-105 active:translate-y-0.5 disabled:opacity-45 disabled:grayscale disabled:cursor-not-allowed cursor-pointer shrink-0"
-                          style={{
-                            background: 'linear-gradient(180deg, #E0F4FF 0%, #B8E4FF 100%)',
-                            boxShadow: wordHintsLeft > 0 ? '0 3px 0 #26689E' : 'none',
-                          }}
-                        >
-                          <Lightbulb className="w-4 h-4 stroke-[2.6]" />
-                          <span className="tabular-nums">
-                            {activeHintTileId !== null ? '亮燈中' : `${wordHintsLeft}`}
-                          </span>
-                        </button>
-                      </div>
-
-                      {/* Exact Exam Blank Slots */}
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        {fillData.prefix && <LockedArticleTile text={fillData.prefix} />}
-                        {fillData.groups.map((grp, gIdx) => (
-                          <div
-                            key={gIdx}
-                            className="flex flex-wrap items-center justify-center gap-1.5 mr-2 last:mr-0"
-                          >
-                            {grp.map((slot, cIdx) => {
-                              if (!slot.blank) {
-                                return (
-                                  <div
-                                    key={cIdx}
-                                    className="w-9 h-12 sm:w-11 sm:h-14 rounded-xl border-[2.5px] border-[#C9B393] bg-[#F7EEDB] font-black text-2xl sm:text-3xl text-[#5A3E24] lowercase leading-none flex items-center justify-center select-none"
-                                  >
-                                    {slot.ch}
-                                  </div>
-                                );
-                              }
-                              const ent = fillTyped[slot.blankOrder];
-                              const isNext = slot.blankOrder === fillTyped.length;
-                              const theme = ent
-                                ? PUZZLE_THEMES[ent.themeIdx % PUZZLE_THEMES.length]
-                                : null;
-                              return ent && theme ? (
-                                <div
-                                  key={cIdx}
-                                  className="w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-[3px] font-black text-2xl sm:text-3xl lowercase leading-none flex items-center justify-center anim-slot-pop select-none"
-                                  style={{
-                                    background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
-                                    borderColor: theme.stroke,
-                                    color: theme.textColor,
-                                    boxShadow: `0 4px 0 ${theme.shadow}`,
-                                  }}
-                                >
-                                  {ent.ch}
-                                </div>
-                              ) : (
-                                <div
-                                  key={cIdx}
-                                  className={`w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-[3px] border-dashed flex items-end justify-center pb-2 ${
-                                    isNext
-                                      ? 'border-[#2589E8] bg-[#EBF7FF] ring-3 ring-[#93D5FF]'
-                                      : 'border-[#CCA87C] bg-[#FFF8EB]'
-                                  }`}
-                                >
-                                  <span
-                                    className={`w-5 h-1 rounded-full ${
-                                      isNext ? 'bg-[#2589E8]' : 'bg-[#CFAF86]'
-                                    }`}
-                                  />
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
+                </div>
+              ) : (
+                /* ================= PART D: MULTIPLE CHOICE ================= */
+                <div className="flex flex-col items-center gap-4">
+                  <div className="w-full max-w-[740px] rounded-2xl bg-[#0B1F42]/90 border border-[#38BDF8]/40 px-4 py-3.5 flex flex-col sm:flex-row items-center gap-3.5">
+                    <div className="w-14 h-14 rounded-2xl bg-[#07152E] border border-[#38BDF8]/35 flex items-center justify-center text-3xl shrink-0 select-none">
+                      {currentQuestion.item.emoji}
                     </div>
 
-                    {/* Missing Letters Bank */}
-                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t-2 border-[#EED9B4]/80">
-                      <div className="text-xs sm:text-sm font-black text-[#1E6091] leading-tight text-center pr-1 shrink-0">
-                        {peekVisible ? (
-                          <>
-                            <div>👀 先記住拼法</div>
-                            <div>馬上解鎖開拼！</div>
-                          </>
-                        ) : (
-                          <>
-                            <div>依序填入缺漏字母</div>
-                            <div>（也可直接打字喔！）</div>
-                          </>
-                        )}
+                    <div className="flex-1 text-left space-y-1.5 w-full">
+                      <div className="flex items-baseline gap-2 flex-wrap text-base sm:text-lg font-bold text-[#E0F2FE]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#FBBF24] text-[#1E1B18] font-arcade text-xs font-bold">
+                          A
+                        </span>
+                        <span>{currentQuestion.item.speakerA}</span>
                       </div>
-
-                      <div className="flex flex-wrap items-center justify-center gap-2.5">
-                        {fillLetterPool.map((tile) => {
-                          const theme = PUZZLE_THEMES[tile.themeIdx % PUZZLE_THEMES.length];
-                          const isRescue = activeHintTileId === tile.id;
-                          const isWiggle = wrongTileId === tile.id;
-                          return (
-                            <button
-                              key={tile.id}
-                              type="button"
-                              disabled={tile.used || isAnimating || peekVisible}
-                              onClick={() => pickFillLetter(tile)}
-                              className={`w-13 h-13 sm:w-15 sm:h-15 rounded-2xl border-[3px] font-black text-3xl sm:text-[34px] lowercase leading-none flex items-center justify-center transition-transform hover:scale-108 active:translate-y-0.5 disabled:opacity-25 disabled:scale-95 cursor-pointer select-none ${
-                                isRescue && !tile.used
-                                  ? 'anim-rescue-glow ring-4 ring-[#FFE047]'
-                                  : ''
-                              } ${isWiggle ? 'anim-tile-wiggle' : ''}`}
-                              style={{
-                                background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
-                                borderColor: isRescue ? '#D97706' : theme.stroke,
-                                color: theme.textColor,
-                                boxShadow:
-                                  tile.used || peekVisible
-                                    ? 'none'
-                                    : `0 4px 0 ${theme.shadow}, inset 0 2px 0 rgba(255,255,255,0.55)`,
-                              }}
-                            >
-                              {tile.ch}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                ) : currentQuestion.kind === 'partB' ? (
-                  /* ================= PART B: LISTEN AND CIRCLE (20%) ================= */
-                  <div className="flex flex-col items-center gap-4">
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
-                      {/* Illustrated Person + Job Scene Card */}
-                      <div className="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-[3px] border-[#C99A60] bg-[#FFF8E6] shadow-inner">
-                        <div className="flex flex-col items-center">
-                          <span className="text-4xl sm:text-5xl leading-none select-none">
-                            {currentQuestion.item.personEmoji}
-                          </span>
+                      <div className="flex items-center gap-2 flex-wrap text-base sm:text-lg font-bold text-white">
+                        <span className="px-2 py-0.5 rounded-md bg-[#38BDF8] text-[#082F49] font-arcade text-xs font-bold">
+                          B
+                        </span>
+                        <span>
+                          {currentQuestion.item.speakerBPrefix}
                           <span
-                            className={`mt-1 px-2 py-0.5 rounded-full text-[11px] font-black border ${
-                              currentQuestion.item.gender === 'he'
-                                ? 'bg-[#DFF2FF] text-[#1E5E99] border-[#6AB7F5]'
-                                : 'bg-[#FFE5F0] text-[#A83264] border-[#F48FB1]'
+                            className={`inline-block mx-1 px-3 py-0.5 rounded-lg border-2 font-black transition-all ${
+                              selectedMcChoice !== null
+                                ? 'bg-[#065F46]/70 border-[#34D399] text-[#A7F3D0]'
+                                : 'bg-[#07152E] border-dashed border-[#38BDF8] text-[#7DD3FC]'
                             }`}
                           >
-                            {currentQuestion.item.gender === 'he' ? '👨 He (男)' : '👩 She (女)'}
+                            {selectedMcChoice !== null
+                              ? currentQuestion.item.options[selectedMcChoice]
+                              : '______'}
                           </span>
-                        </div>
-                        <div className="text-3xl sm:text-4xl select-none">
-                          {currentQuestion.item.jobEmoji}
-                        </div>
-                        <div className="text-left">
-                          <div className="text-xs font-extrabold text-[#9A6A3A]">圖中人物職業</div>
-                          <div className="text-lg sm:text-xl font-black text-[#4A2E1B]">
-                            {currentQuestion.item.jobTitleZh}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Audio Controls */}
-                      <div className="flex flex-wrap items-center justify-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => speakWord(currentQuestion.item.spokenQuestion)}
-                          className="h-13 px-5 rounded-full border-[3px] border-[#26689E] font-extrabold text-base text-white flex items-center gap-2 transition-transform hover:scale-105 active:translate-y-0.5 cursor-pointer"
-                          style={{
-                            background: 'linear-gradient(180deg, #74D2FF 0%, #339BE8 100%)',
-                            boxShadow: '0 4px 0 #26689E',
-                          }}
-                        >
-                          <Volume2 className="w-5 h-5 stroke-[2.8]" />
-                          <span>🔊 聽題目 Listen</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playHint();
-                            setListenTranscriptOpen((v) => !v);
-                          }}
-                          className="h-11 px-3.5 rounded-full border-[2.5px] border-[#9C651C] text-[#5A3418] font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-transform hover:scale-105"
-                          style={{
-                            background: 'linear-gradient(180deg, #FFF2A6 0%, #FFD257 100%)',
-                            boxShadow: '0 3px 0 #9C651C',
-                          }}
-                        >
-                          <Eye className="w-4 h-4 stroke-[2.6]" />
-                          <span>{listenTranscriptOpen ? '隱藏題目字' : '看題目文字'}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {listenTranscriptOpen && (
-                      <div className="px-4 py-1.5 rounded-xl bg-[#FFF3CD] border-2 border-[#E0A96D] font-extrabold text-base sm:text-lg text-[#5A3418] anim-slot-pop">
-                        🎧 題目音檔：「{currentQuestion.item.spokenQuestion}」
-                      </div>
-                    )}
-
-                    {feedbackTip && (
-                      <div
-                        className={`px-4 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold anim-slot-pop ${
-                          feedbackTip.startsWith('✅')
-                            ? 'bg-[#E6F9E8] border-[#4CAF50] text-[#1E6B27]'
-                            : 'bg-[#FFF0F3] border-[#F06292] text-[#A82048]'
-                        }`}
-                      >
-                        {feedbackTip}
-                      </div>
-                    )}
-
-                    {/* A / B Listen & Circle Buttons */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-[720px]">
-                      {currentQuestion.item.options.map((opt, idx) => {
-                        const choiceIdx = idx as 0 | 1;
-                        const st = CHOICE_STYLES[idx % CHOICE_STYLES.length];
-                        const isPickedCorrect = selectedListenChoice === choiceIdx;
-                        return (
-                          <button
-                            key={opt.label}
-                            type="button"
-                            disabled={isAnimating}
-                            onClick={() => pickListenCircle(choiceIdx)}
-                            className={`py-4 px-5 rounded-2xl border-[3.5px] border-[#5A3418] font-black text-xl sm:text-2xl text-white text-stroke-brown-sm flex items-center justify-center gap-3 transition-transform hover:scale-[1.03] active:translate-y-0.5 cursor-pointer ${
-                              isPickedCorrect ? 'ring-4 ring-[#6EE7B7] scale-[1.03]' : ''
-                            }`}
-                            style={{
-                              background: isPickedCorrect
-                                ? 'linear-gradient(180deg, #8CE86B 0%, #48BA42 100%)'
-                                : st.bg,
-                              boxShadow: `0 5px 0 ${isPickedCorrect ? '#2C7029' : st.shadow}, inset 0 2px 0 rgba(255,255,255,0.45)`,
-                            }}
-                          >
-                            <span className="w-9 h-9 rounded-full bg-white/95 border-2 border-[#5A3418] text-[#5A3418] text-lg font-black flex items-center justify-center shrink-0 shadow-xs [text-shadow:none] [-webkit-text-stroke:0]">
-                              {opt.label}
-                            </span>
-                            <span>{opt.text}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : currentQuestion.kind === 'partC' ? (
-                  /* ================= PART C: ANSWER THE QUESTIONS (40%) ================= */
-                  <div className="flex flex-col gap-3.5">
-                    <div className="flex flex-col lg:flex-row items-center justify-center gap-3 sm:gap-4">
-                      {/* Picture + Question Prompt + Helper Controls */}
-                      <div className="flex items-center gap-2.5 flex-wrap justify-center">
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-2xl border-[3px] border-[#C99A60] bg-[#FFF8E6] shadow-inner">
-                          <span className="text-3xl sm:text-4xl select-none">
-                            {currentQuestion.item.personEmoji}
-                          </span>
-                          <span className="text-2xl sm:text-3xl select-none">
-                            {currentQuestion.item.jobEmoji}
-                          </span>
-                          <div className="leading-tight">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                                currentQuestion.item.gender === 'he'
-                                  ? 'bg-[#DFF2FF] text-[#1E5E99]'
-                                  : 'bg-[#FFE5F0] text-[#A83264]'
-                              }`}
-                            >
-                              {currentQuestion.item.gender === 'he' ? 'his / He' : 'her / She'}
-                            </span>
-                            <div className="text-sm sm:text-base font-black text-[#4A2E1B]">
-                              {currentQuestion.item.jobTitleZh}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="px-4 py-2 rounded-2xl border-[3px] border-[#5A3418] bg-white font-black text-lg sm:text-2xl text-[#4A2E1B] shadow-xs flex items-center gap-2">
-                          <span>
-                            {currentQuestion.item.number}. {currentQuestion.item.question}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => speakWord(currentQuestion.item.question)}
-                            title="朗讀問句"
-                            className="w-9 h-9 rounded-full border-2 border-[#26689E] text-white flex items-center justify-center cursor-pointer hover:scale-105 shrink-0"
-                            style={{
-                              background: 'linear-gradient(180deg, #7CD6FF 0%, #319BE8 100%)',
-                              boxShadow: '0 3px 0 #26689E',
-                            }}
-                          >
-                            <Volume2 className="w-4 h-4 stroke-[2.8]" />
-                          </button>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={triggerPeek}
-                          disabled={wordPeeksLeft <= 0 || peekVisible}
-                          className="h-10 px-3 rounded-full border-[2.5px] border-[#9C651C] text-[#5A3418] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer disabled:opacity-45 disabled:grayscale"
-                          style={{
-                            background: 'linear-gradient(180deg, #FFF2A6 0%, #FFD257 100%)',
-                            boxShadow: wordPeeksLeft > 0 ? '0 3px 0 #9C651C' : 'none',
-                          }}
-                        >
-                          <Eye className="w-4 h-4 stroke-[2.6]" />
-                          <span>偷看 {wordPeeksLeft}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleAutoNextHint}
-                          disabled={wordHintsLeft <= 0 || activeHintTileId !== null || peekVisible}
-                          className="h-10 px-3 rounded-full border-[2.5px] border-[#26689E] text-[#1E5685] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer disabled:opacity-45 disabled:grayscale"
-                          style={{
-                            background: 'linear-gradient(180deg, #E0F4FF 0%, #B8E4FF 100%)',
-                            boxShadow: wordHintsLeft > 0 ? '0 3px 0 #26689E' : 'none',
-                          }}
-                        >
-                          <Lightbulb className="w-4 h-4 stroke-[2.6]" />
-                          <span className="tabular-nums">
-                            {activeHintTileId !== null ? '亮燈中' : `${wordHintsLeft}`}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Sentence Answer Line (matching the exam blank line!) */}
-                    <div className="flex flex-wrap items-center justify-center gap-2 py-2 px-3 rounded-2xl bg-[#FFF9EC] border-2 border-[#E3C896]">
-                      {currentQuestion.item.answerTokens.map((_, idx) => {
-                        const placed = qaPlaced[idx];
-                        const isNext = idx === qaPlaced.length;
-                        const theme = placed
-                          ? PUZZLE_THEMES[placed.themeIdx % PUZZLE_THEMES.length]
-                          : null;
-                        return placed && theme ? (
-                          <div
-                            key={idx}
-                            className="px-4 py-2 rounded-2xl border-[3px] font-black text-xl sm:text-2xl leading-none anim-slot-pop select-none"
-                            style={{
-                              background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
-                              borderColor: theme.stroke,
-                              color: theme.textColor,
-                              boxShadow: `0 4px 0 ${theme.shadow}`,
-                            }}
-                          >
-                            {placed.text}
-                          </div>
-                        ) : (
-                          <div
-                            key={idx}
-                            className={`min-w-[82px] sm:min-w-[104px] h-12 rounded-2xl border-[3px] border-dashed flex items-end justify-center pb-2.5 px-3 ${
-                              isNext
-                                ? 'border-[#2589E8] bg-[#EBF7FF] ring-3 ring-[#93D5FF]'
-                                : 'border-[#CCA87C] bg-white/80'
-                            }`}
-                          >
-                            <span
-                              className={`w-12 h-1 rounded-full ${
-                                isNext ? 'bg-[#2589E8]' : 'bg-[#CFAF86]'
-                              }`}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {feedbackTip && (
-                      <div className="text-center">
-                        <span className="inline-block px-4 py-1.5 rounded-xl bg-[#FFF0F3] border-2 border-[#F06292] text-xs sm:text-sm font-extrabold text-[#A82048] anim-slot-pop">
-                          {feedbackTip}
+                          {currentQuestion.item.speakerBSuffix}
                         </span>
                       </div>
-                    )}
-
-                    {/* Word Tile Bank */}
-                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t-2 border-[#EED9B4]/80">
-                      <div className="text-xs sm:text-sm font-black text-[#6B4423] leading-tight text-center pr-1 shrink-0">
-                        <div>依序點選單字卡</div>
-                        <div>組出完整答句！</div>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-center gap-2.5">
-                        {qaTokenPool.map((tile) => {
-                          const theme = PUZZLE_THEMES[tile.themeIdx % PUZZLE_THEMES.length];
-                          const isRescue = activeHintTileId === tile.id;
-                          const isWiggle = wrongTileId === tile.id;
-                          return (
-                            <button
-                              key={tile.id}
-                              type="button"
-                              disabled={tile.used || isAnimating || peekVisible}
-                              onClick={() => pickQaToken(tile)}
-                              className={`px-4 sm:px-5 h-12 sm:h-13 rounded-2xl border-[3px] font-black text-xl sm:text-2xl leading-none flex items-center justify-center transition-transform hover:scale-105 active:translate-y-0.5 disabled:opacity-25 disabled:scale-95 cursor-pointer select-none ${
-                                isRescue && !tile.used
-                                  ? 'anim-rescue-glow ring-4 ring-[#FFE047]'
-                                  : ''
-                              } ${isWiggle ? 'anim-tile-wiggle' : ''}`}
-                              style={{
-                                background: `linear-gradient(180deg, ${theme.top} 0%, ${theme.bottom} 100%)`,
-                                borderColor: isRescue ? '#D97706' : theme.stroke,
-                                color: theme.textColor,
-                                boxShadow:
-                                  tile.used || peekVisible
-                                    ? 'none'
-                                    : `0 4px 0 ${theme.shadow}, inset 0 2px 0 rgba(255,255,255,0.55)`,
-                              }}
-                            >
-                              {tile.text}
-                            </button>
-                          );
-                        })}
-                      </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => speakWord(currentQuestion.item.spokenPrompt)}
+                      title="朗讀對話"
+                      className="w-11 h-11 rounded-xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] border border-[#BAE6FD] text-white flex items-center justify-center shadow-[0_0_14px_rgba(56,189,248,0.45)] hover:scale-105 cursor-pointer shrink-0"
+                    >
+                      <Volume2 className="w-5 h-5 stroke-[2.5]" />
+                    </button>
                   </div>
-                ) : (
-                  /* ================= PART D: MULTIPLE CHOICE (20% — VERBATIM!) ================= */
-                  <div className="flex flex-col items-center gap-3.5">
-                    {/* Comic Dialogue Card */}
-                    <div className="w-full max-w-[760px] rounded-2xl border-[3px] border-[#C99A60] bg-[#FFF9EB] px-4 py-3 shadow-inner flex flex-col sm:flex-row items-center gap-3">
-                      <div className="w-15 h-15 rounded-2xl border-[3px] border-[#D9A760] bg-white flex items-center justify-center text-3xl sm:text-4xl shrink-0 select-none">
-                        {currentQuestion.item.emoji}
-                      </div>
 
-                      <div className="flex-1 text-left space-y-1.5 w-full">
-                        <div className="flex items-baseline gap-2 flex-wrap text-base sm:text-xl font-extrabold text-[#4A2E1B]">
-                          <span className="px-2 py-0.5 rounded-lg bg-[#FFE082] border-2 border-[#B3781E] text-xs sm:text-sm font-black text-[#5A3418]">
-                            A
-                          </span>
-                          <span>{currentQuestion.item.speakerA}</span>
-                        </div>
-                        <div className="flex items-center gap-2 flex-wrap text-base sm:text-xl font-extrabold text-[#4A2E1B]">
-                          <span className="px-2 py-0.5 rounded-lg bg-[#BDE7FF] border-2 border-[#26689E] text-xs sm:text-sm font-black text-[#1E5280]">
-                            B
-                          </span>
-                          <span>
-                            {currentQuestion.item.speakerBPrefix}
-                            <span
-                              className={`inline-block mx-1 px-3 py-0.5 rounded-xl border-[2.5px] font-black transition-all ${
-                                selectedMcChoice !== null
-                                  ? 'bg-[#D8F8D8] border-[#2C7029] text-[#1E6B27]'
-                                  : 'bg-white border-dashed border-[#2589E8] text-[#2589E8]'
-                              }`}
-                            >
-                              {selectedMcChoice !== null
-                                ? currentQuestion.item.options[selectedMcChoice]
-                                : '______'}
-                            </span>
-                            {currentQuestion.item.speakerBSuffix}
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => speakWord(currentQuestion.item.spokenPrompt)}
-                        title="朗讀對話"
-                        className="w-12 h-12 rounded-full border-[3px] border-[#26689E] text-white flex items-center justify-center transition-transform hover:scale-105 active:translate-y-0.5 cursor-pointer shrink-0"
-                        style={{
-                          background: 'linear-gradient(180deg, #7CD6FF 0%, #319BE8 100%)',
-                          boxShadow: '0 4px 0 #26689E',
-                        }}
-                      >
-                        <Volume2 className="w-6 h-6 stroke-[2.8]" />
-                      </button>
+                  {feedbackTip && (
+                    <div
+                      className={`px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-bold anim-slot-pop ${
+                        feedbackTip.startsWith('✅')
+                          ? 'bg-[#065F46]/65 border-[#34D399] text-[#A7F3D0]'
+                          : 'bg-[#881337]/65 border-[#FB7185] text-[#FECDD3]'
+                      }`}
+                    >
+                      {feedbackTip}
                     </div>
+                  )}
 
-                    {feedbackTip && (
-                      <div
-                        className={`px-4 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold anim-slot-pop ${
-                          feedbackTip.startsWith('✅')
-                            ? 'bg-[#E6F9E8] border-[#4CAF50] text-[#1E6B27]'
-                            : 'bg-[#FFF0F3] border-[#F06292] text-[#A82048]'
-                        }`}
-                      >
-                        {feedbackTip}
-                      </div>
-                    )}
-
-                    {/* 4-Choice Grid (A / B / C / D) */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-[760px]">
-                      {currentQuestion.item.options.map((optText, idx) => {
-                        const st = CHOICE_STYLES[idx % CHOICE_STYLES.length];
-                        const isPickedCorrect = selectedMcChoice === idx;
-                        return (
-                          <button
-                            key={OPTION_LETTERS[idx]}
-                            type="button"
-                            disabled={isAnimating}
-                            onClick={() => pickMultipleChoice(idx)}
-                            className={`py-3.5 px-4 rounded-2xl border-[3.5px] border-[#5A3418] font-black text-xl sm:text-2xl text-white text-stroke-brown-sm flex items-center justify-center gap-2.5 transition-transform hover:scale-[1.04] active:translate-y-0.5 cursor-pointer ${
-                              isPickedCorrect ? 'ring-4 ring-[#6EE7B7] scale-[1.04]' : ''
-                            }`}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-[740px]">
+                    {currentQuestion.item.options.map((optText, idx) => {
+                      const st = ARENA_CHOICE_STYLES[idx % ARENA_CHOICE_STYLES.length];
+                      const isPickedCorrect = selectedMcChoice === idx;
+                      return (
+                        <button
+                          key={OPTION_LETTERS[idx]}
+                          type="button"
+                          disabled={isAnimating}
+                          onClick={() => pickMultipleChoice(idx)}
+                          className={`py-3.5 px-4 rounded-2xl border-2 font-bold text-lg sm:text-xl text-white flex items-center justify-center gap-2.5 transition-all hover:-translate-y-0.5 cursor-pointer ${
+                            isPickedCorrect
+                              ? 'ring-3 ring-[#34D399] shadow-[0_0_18px_rgba(52,211,153,0.5)]'
+                              : 'hover:shadow-[0_0_16px_rgba(56,189,248,0.3)]'
+                          }`}
+                          style={{
+                            background: isPickedCorrect
+                              ? 'linear-gradient(180deg, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.6) 100%)'
+                              : st.bg,
+                            borderColor: isPickedCorrect ? '#34D399' : st.border,
+                          }}
+                        >
+                          <span
+                            className="w-7 h-7 rounded-lg font-arcade font-bold text-sm flex items-center justify-center shrink-0"
                             style={{
-                              background: isPickedCorrect
-                                ? 'linear-gradient(180deg, #8CE86B 0%, #48BA42 100%)'
-                                : st.bg,
-                              boxShadow: `0 5px 0 ${isPickedCorrect ? '#2C7029' : st.shadow}, inset 0 2px 0 rgba(255,255,255,0.45)`,
+                              background: isPickedCorrect ? '#34D399' : st.badgeBg,
+                              color: isPickedCorrect ? '#052E16' : st.badgeText,
                             }}
                           >
-                            <span className="w-8 h-8 rounded-full bg-white/95 border-2 border-[#5A3418] text-[#5A3418] text-base font-black flex items-center justify-center shrink-0 [text-shadow:none] [-webkit-text-stroke:0]">
-                              {OPTION_LETTERS[idx]}
-                            </span>
-                            <span>{optText}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                            {OPTION_LETTERS[idx]}
+                          </span>
+                          <span>{optText}</span>
+                        </button>
+                      );
+                    })}
                   </div>
-                )}
-              </VineSpellBoard>
+                </div>
+              )}
             </section>
           </main>
         )}
       </div>
 
-      {/* ================= CUSTOM WORD BANK & SHARE MODAL (PART A) ================= */}
+      {/* ================= SETTINGS MODAL (ARENA THEME + PART A WORD BANK) ================= */}
       {editorOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#2E1B0E]/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#020617]/70 backdrop-blur-[3px] flex items-center justify-center p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setEditorOpen(false);
           }}
         >
-          <div
-            className="w-full max-w-[560px] max-h-[90vh] overflow-y-auto rounded-[28px] border-[4px] border-[#5A3418] p-5 sm:p-6"
-            style={{
-              background: 'linear-gradient(180deg, #FFFDF7 0%, #FFF3D6 100%)',
-              boxShadow: '0 10px 0 #5A3418, 0 20px 40px rgba(0,0,0,0.28)',
-            }}
-          >
-            <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="arena-panel w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[26px] p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#E89B1E]" />
-                <h2 className="m-0 text-xl sm:text-2xl font-extrabold text-[#5A3418]">
-                  Part A 單字庫設定 (1–15 字)
+                <Sparkles className="w-5 h-5 text-[#FBBF24]" />
+                <h2 className="m-0 font-arcade text-xl font-bold text-white">
+                  遊戲設定 · 競技場與單字庫
                 </h2>
               </div>
-              <span className="font-extrabold text-sm text-[#9A5D1F] tabular-nums">
-                {draftCount} / 15
+              <button
+                type="button"
+                onClick={() => setEditorOpen(false)}
+                className="w-9 h-9 rounded-xl bg-[#0F274D] border border-[#38BDF8]/45 text-[#BAE6FD] flex items-center justify-center hover:bg-[#173A70] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Arena Theme Picker (merged from former Backpack modal) */}
+            <div className="mb-5 pb-4 border-b border-[#38BDF8]/25">
+              <div className="text-sm font-bold text-[#7DD3FC] mb-2">⚡ 切換競技場背景</div>
+              <div className="grid grid-cols-2 gap-2">
+                {SCENES.map((sc, idx) => {
+                  const active = idx === sceneIdx;
+                  return (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      onClick={() => {
+                        playClick();
+                        setSceneIdx(idx);
+                      }}
+                      className={`px-3 py-2 rounded-xl border font-bold text-sm flex items-center gap-2 cursor-pointer transition-all ${
+                        active
+                          ? 'bg-[#0EA5E9]/30 border-[#38BDF8] text-white shadow-[0_0_12px_rgba(56,189,248,0.35)]'
+                          : 'bg-[#0F274D] border-[#38BDF8]/30 text-[#BAE6FD] hover:border-[#7DD3FC]'
+                      }`}
+                    >
+                      <span className="text-lg">{sc.emoji}</span>
+                      <span>{sc.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mb-2">
+              <span className="text-sm font-bold text-[#7DD3FC]">
+                ✏️ Part A 單字庫設定 ({draftCount} / 15)
               </span>
             </div>
 
-            <p className="text-sm font-semibold text-[#7A5433] mt-0 mb-3 leading-relaxed">
-              預設已內建 <strong>115-1 IE2 Week 16 Quiz</strong> 全部題目！格式：
-              <code className="px-1.5 py-0.5 rounded bg-[#FFE8B3] text-[#5A3418]">
+            <p className="text-sm text-[#BAE6FD] mt-0 mb-3 leading-relaxed">
+              預設已載入 <strong className="text-white">115-1 IE2 Week 16 Quiz</strong> 全部考題。格式：
+              <code className="px-1.5 py-0.5 rounded bg-[#0F274D] text-[#7DD3FC] border border-[#38BDF8]/35">
                 英文單字 | Emoji | 中文
               </code>
-              ，可自由增減 Part A 拼字題。
             </p>
 
             <textarea
               value={wordDraft}
               onChange={(e) => setWordDraft(e.target.value)}
               rows={7}
-              className="w-full rounded-2xl border-[3px] border-[#8A572A] bg-white p-3 text-base font-bold text-[#4A2E1B] focus:outline-none focus:ring-4 focus:ring-[#FFD84D]/60"
+              className="w-full rounded-2xl border border-[#38BDF8]/50 bg-[#07152E] p-3 text-base font-bold text-white focus:outline-none focus:border-[#7DD3FC]"
               placeholder="a veterinarian | 🐶🩺 | 獸醫"
             />
 
-            <div className="mt-4 p-3.5 rounded-2xl bg-[#FFF7E2] border-2 border-[#D9AE73] space-y-2.5">
+            <div className="mt-4 p-3.5 rounded-2xl bg-[#0B1F42]/80 border border-[#38BDF8]/30 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={copyShareLink}
-                  className="px-3.5 py-2 rounded-xl border-[2.5px] border-[#26689E] font-extrabold text-xs sm:text-sm text-white flex items-center gap-1.5 cursor-pointer transition-transform hover:scale-105"
-                  style={{
-                    background: 'linear-gradient(180deg, #74D2FF 0%, #339BE8 100%)',
-                    boxShadow: '0 3px 0 #26689E',
-                  }}
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] font-bold text-xs sm:text-sm text-white flex items-center gap-1.5 cursor-pointer hover:opacity-95"
                 >
                   <Copy className="w-4 h-4" />
                   <span>{copiedBanner ? '已複製分享網址！' : '產生並複製分享網址'}</span>
@@ -2690,7 +2799,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={resetDefaultWords}
-                  className="px-3 py-2 rounded-xl border-[2.5px] border-[#8A572A] bg-white font-bold text-xs sm:text-sm text-[#7A5433] flex items-center gap-1 cursor-pointer hover:bg-[#FFF0CC]"
+                  className="px-3 py-2 rounded-xl border border-[#38BDF8]/40 bg-[#0F274D] font-bold text-xs sm:text-sm text-[#BAE6FD] flex items-center gap-1 cursor-pointer hover:bg-[#173A70]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>恢復 Week 16 預設 6 字</span>
@@ -2702,7 +2811,7 @@ export default function App() {
                   readOnly
                   value={shareUrl}
                   onFocus={(e) => e.currentTarget.select()}
-                  className="w-full rounded-xl border-2 border-[#C99A60] bg-white px-3 py-2 text-xs font-mono text-[#5A3418]"
+                  className="w-full rounded-xl border border-[#38BDF8]/40 bg-[#07152E] px-3 py-2 text-xs font-mono text-[#7DD3FC]"
                 />
               )}
             </div>
@@ -2711,18 +2820,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="px-5 py-2.5 rounded-2xl border-[3px] border-[#5A3418] bg-white font-extrabold text-sm text-[#5A3418] cursor-pointer hover:bg-[#FFF0CC] shadow-[0_3px_0_#5A3418]"
+                className="px-5 py-2 rounded-xl border border-[#38BDF8]/45 bg-[#0F274D] font-bold text-sm text-[#BAE6FD] cursor-pointer hover:bg-[#173A70]"
               >
                 取消
               </button>
               <button
                 type="button"
                 onClick={() => saveWords(true)}
-                className="px-6 py-2.5 rounded-2xl border-[3px] border-[#2C7029] font-extrabold text-sm text-white text-stroke-brown-sm cursor-pointer transition-transform hover:scale-105"
-                style={{
-                  background: 'linear-gradient(180deg, #8CE86B 0%, #48BA42 100%)',
-                  boxShadow: '0 4px 0 #2C7029',
-                }}
+                className="px-6 py-2 rounded-xl border border-[#A7F3D0] bg-gradient-to-b from-[#34D399] to-[#059669] font-bold text-sm text-white cursor-pointer hover:opacity-95 shadow-[0_0_14px_rgba(52,211,153,0.4)]"
               >
                 儲存單字
               </button>

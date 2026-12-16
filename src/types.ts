@@ -45,13 +45,58 @@ export interface HeroGearConfig {
   name: string;
   emoji: string;
   unlockHint: string;
+  skillShort: string;
+  skillDesc: string;
+  neonBorder: string;
+  neonGlow: string;
+  slotBg: string;
 }
 
 export const HERO_GEARS: HeroGearConfig[] = [
-  { id: 'crown', name: '黃金皇冠', emoji: '👑', unlockHint: '贏得 1 場解鎖' },
-  { id: 'shades', name: '酷炫墨鏡', emoji: '🕶️', unlockHint: '贏得 2 場解鎖' },
-  { id: 'wings', name: '彩虹翅膀', emoji: '🪽', unlockHint: '贏得 3 場解鎖' },
-  { id: 'aura', name: '傳說光環', emoji: '🔥', unlockHint: '打敗大魔王解鎖' },
+  {
+    id: 'crown',
+    name: '黃金皇冠',
+    emoji: '👑',
+    unlockHint: '贏得 1 場解鎖',
+    skillShort: '⚔️ 攻擊+20%',
+    skillDesc: '答對時連擊傷害 +20%',
+    neonBorder: '#4ADE80',
+    neonGlow: 'rgba(74, 222, 128, 0.55)',
+    slotBg: 'radial-gradient(circle at 50% 45%, rgba(74, 222, 128, 0.24) 0%, rgba(7, 24, 48, 0.94) 76%)',
+  },
+  {
+    id: 'shades',
+    name: '酷炫墨鏡',
+    emoji: '🕶️',
+    unlockHint: '贏得 2 場解鎖',
+    skillShort: '💡 提示+1',
+    skillDesc: '每題多送 1 次提示與偷看',
+    neonBorder: '#38BDF8',
+    neonGlow: 'rgba(56, 189, 248, 0.58)',
+    slotBg: 'radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.25) 0%, rgba(7, 24, 48, 0.94) 76%)',
+  },
+  {
+    id: 'wings',
+    name: '彩虹翅膀',
+    emoji: '🪽',
+    unlockHint: '贏得 3 場解鎖',
+    skillShort: '⏳ 敵減速',
+    skillDesc: '限時模式對手集氣變慢 25%',
+    neonBorder: '#E879F9',
+    neonGlow: 'rgba(232, 121, 249, 0.55)',
+    slotBg: 'radial-gradient(circle at 50% 45%, rgba(232, 121, 249, 0.24) 0%, rgba(20, 14, 52, 0.94) 76%)',
+  },
+  {
+    id: 'aura',
+    name: '傳說光環',
+    emoji: '🔥',
+    unlockHint: '打敗大魔王解鎖',
+    skillShort: '🛡️ 護盾×1',
+    skillDesc: '每場抵擋第 1 次失誤扣血',
+    neonBorder: '#FB923C',
+    neonGlow: 'rgba(251, 146, 60, 0.6)',
+    slotBg: 'radial-gradient(circle at 50% 45%, rgba(251, 146, 60, 0.26) 0%, rgba(36, 14, 24, 0.94) 76%)',
+  },
 ];
 
 export interface StageMeta {
@@ -175,10 +220,10 @@ export const HEROES: HeroConfig[] = [
 ];
 
 export const SCENES: SceneConfig[] = [
-  { id: 'meadow', name: 'Candy Meadow', emoji: '🍭' },
-  { id: 'forest', name: 'Magic Forest', emoji: '🌲' },
-  { id: 'ocean', name: 'Sunny Beach', emoji: '🏖️' },
-  { id: 'space', name: 'Starry Space', emoji: '🪐' },
+  { id: 'meadow', name: '電競主場 Cyber', emoji: '⚡' },
+  { id: 'forest', name: '翡翠競技 Emerald', emoji: '💚' },
+  { id: 'ocean', name: '深海巨蛋 Aqua', emoji: '🌊' },
+  { id: 'space', name: '星際鬥技 Galaxy', emoji: '🪐' },
 ];
 
 export const DEFAULT_WORDS: WordItem[] = [

@@ -11,68 +11,63 @@ export interface PuzzleColorTheme {
 
 export const PUZZLE_THEMES: PuzzleColorTheme[] = [
   {
-    top: '#FFE97F',
-    bottom: '#FFC436',
-    stroke: '#A36514',
-    shadow: '#C47D12',
-    textColor: '#5A3418',
-  }, // Sunny Yellow (like "pho" / "tog")
+    top: '#FFE875',
+    bottom: '#F5B82E',
+    stroke: '#FDE047',
+    shadow: '#A16207',
+    textColor: '#1E1B18',
+  }, // Electric Gold
   {
-    top: '#FFA6C2',
-    bottom: '#F26B96',
-    stroke: '#9E345A',
-    shadow: '#BD426E',
-    textColor: '#5A2438',
-  }, // Bubblegum Pink (like "ra")
+    top: '#7DD3FC',
+    bottom: '#38BDF8',
+    stroke: '#BAE6FD',
+    shadow: '#0369A1',
+    textColor: '#082F49',
+  }, // Neon Cyan
   {
-    top: '#CFA7FF',
-    bottom: '#A46EF0',
-    stroke: '#5E349E',
-    shadow: '#7643BF',
-    textColor: '#3B1E66',
-  }, // Lavender Purple (like "pher")
+    top: '#FCA5A5',
+    bottom: '#FB7185',
+    stroke: '#FECDD3',
+    shadow: '#BE123C',
+    textColor: '#4C0519',
+  }, // Coral Pulse
   {
-    top: '#8AD9FF',
-    bottom: '#4BAEF2',
-    stroke: '#21679E',
-    shadow: '#2C7DC0',
-    textColor: '#1B4366',
-  }, // Sky Blue (like "ter")
+    top: '#86EFAC',
+    bottom: '#4ADE80',
+    stroke: '#BBF7D0',
+    shadow: '#15803D',
+    textColor: '#052E16',
+  }, // Emerald Spark
   {
-    top: '#FFBE78',
-    bottom: '#F58536',
-    stroke: '#9E4612',
-    shadow: '#BF5A18',
-    textColor: '#5A290C',
-  }, // Tangerine Orange (like "man")
+    top: '#D8B4FE',
+    bottom: '#C084FC',
+    stroke: '#F3E8FF',
+    shadow: '#7E22CE',
+    textColor: '#2E1065',
+  }, // Violet Glow
   {
-    top: '#A4E884',
-    bottom: '#62C94C',
-    stroke: '#2F7523',
-    shadow: '#3E942E',
-    textColor: '#214F1A',
-  }, // Fresh Mint Green
+    top: '#FDBA74',
+    bottom: '#FB923C',
+    stroke: '#FFEDD5',
+    shadow: '#C2410C',
+    textColor: '#431407',
+  }, // Blaze Orange
 ];
 
-/** Locked silver-blue article tile ("a" 🔒) matching mockup */
+/** Warm cream-gold cartoon locked article tile ("a") matching Font Style 2 */
 export const LockedArticleTile: React.FC<{ text: string }> = ({ text }) => (
   <div className="relative inline-flex items-center justify-center shrink-0 select-none">
     <div
-      className="w-14 h-15 sm:w-16 sm:h-16 rounded-2xl border-[3px] border-[#667996] flex items-center justify-center font-black text-3xl sm:text-4xl text-[#3E4E66] lowercase leading-none"
-      style={{
-        background: 'linear-gradient(180deg, #E8F0FA 0%, #C5D3E6 100%)',
-        boxShadow: '0 4px 0 #7E92B0, inset 0 2px 0 rgba(255,255,255,0.85)',
-      }}
+      className="w-11 h-12 sm:w-12 sm:h-14 rounded-2xl border-2 border-[#FDE68A] bg-gradient-to-b from-[#FFFBEB] to-[#FDE68A] flex items-center justify-center font-bold text-2xl sm:text-3xl text-[#3B1F06] lowercase leading-none shadow-[0_4px_0_#B45309,0_0_12px_rgba(251,191,36,0.28)]"
       title="Locked article"
     >
       {text}
     </div>
     <span
-      className="absolute -top-2 -right-2 w-6 h-6 rounded-full border-2 border-[#6B4414] flex items-center justify-center shadow-sm"
-      style={{ background: 'linear-gradient(180deg, #FFE478 0%, #E8A325 100%)' }}
+      className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full border border-[#FEF08A] bg-[#F59E0B] flex items-center justify-center shadow-xs"
       aria-hidden="true"
     >
-      <Lock className="w-3.5 h-3.5 text-[#5A3418] stroke-[2.8]" />
+      <Lock className="w-3 h-3 text-[#1E1B18] stroke-[2.8]" />
     </span>
   </div>
 );
