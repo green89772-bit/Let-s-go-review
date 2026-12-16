@@ -348,7 +348,6 @@ export default function App() {
   const [botHero, setBotHero] = useState<HeroConfig>(HEROES[1]);
   const [sceneIdx, setSceneIdx] = useState(0);
   const [gameMode, setGameMode] = useState<GameMode>('partA');
-  const [practiceMode, setPracticeMode] = useState(true);
   const [words, setWords] = useState<WordItem[]>(() => loadInitialWords());
   const [muted, setMutedState] = useState(false);
 
@@ -711,9 +710,9 @@ export default function App() {
     });
   }, []);
 
-  // Countdown Timer (Challenge mode only)
+  // Countdown Timer
   useEffect(() => {
-    if (screen !== 'battle' || battleOver || editorOpen || practiceMode) return;
+    if (screen !== 'battle' || battleOver || editorOpen) return;
     const id = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -724,11 +723,11 @@ export default function App() {
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [screen, battleOver, editorOpen, practiceMode]);
+  }, [screen, battleOver, editorOpen]);
 
   // Evaluate timeout
   useEffect(() => {
-    if (screen === 'battle' && !practiceMode && timeLeft === 0 && !battleOver) {
+    if (screen === 'battle' && timeLeft === 0 && !battleOver) {
       const p1Ratio = p1Hp / 100;
       const botRatio = botHp / Math.max(1, botMaxHp);
       const won = !isBossStage && p1Ratio >= botRatio;
@@ -740,7 +739,6 @@ export default function App() {
     }
   }, [
     screen,
-    practiceMode,
     timeLeft,
     battleOver,
     p1Hp,
@@ -751,9 +749,9 @@ export default function App() {
     recordVictoryRewards,
   ]);
 
-  // Bot live strike (Challenge Mode ONLY)
+  // Bot live strike
   const triggerBotLiveStrike = useCallback(() => {
-    if (battleOver || practiceMode) return;
+    if (battleOver) return;
     setBotCharge(0);
     botChargeRef.current = 0;
     botWarnedRef.current = false;
@@ -812,10 +810,10 @@ export default function App() {
       setMoveCallout(null);
       setDamagePopup(null);
     }, 620);
-  }, [battleOver, practiceMode, auraShieldLeft, botHero, isBossStage, bossEnraged]);
+  }, [battleOver, auraShieldLeft, botHero, isBossStage, bossEnraged]);
 
   useEffect(() => {
-    if (screen !== 'battle' || battleOver || editorOpen || practiceMode) return;
+    if (screen !== 'battle' || battleOver || editorOpen) return;
     const tickMs = 150;
     const baseStep =
       currentQuestion.kind === 'partA' || currentQuestion.kind === 'partC'
@@ -844,7 +842,6 @@ export default function App() {
     screen,
     battleOver,
     editorOpen,
-    practiceMode,
     currentQuestion.kind,
     bossEnraged,
     hasWingsBuff,
@@ -862,7 +859,7 @@ export default function App() {
       deckRef.current = remainingDeck;
       const questionsRemaining = remainingDeck.length;
 
-      const isClash = !practiceMode && botChargeRef.current >= 76;
+      const isClash = botChargeRef.current >= 76;
       const nextCombo = p1Combo + 1;
       const tier = Math.min(3, nextCombo);
       const isSuper = nextCombo >= 3;
@@ -957,7 +954,6 @@ export default function App() {
     [
       isAnimating,
       battleOver,
-      practiceMode,
       p1Combo,
       selectedHero,
       botHp,
@@ -991,22 +987,19 @@ export default function App() {
       if (wrongTileTimerRef.current) window.clearTimeout(wrongTileTimerRef.current);
       wrongTileTimerRef.current = window.setTimeout(() => setWrongTileId(null), 360);
 
-      if (!practiceMode) {
-        setP1Combo(0);
-        if (auraShieldLeft > 0) {
-          setAuraShieldLeft(0);
-          playClashParry();
-          setDamagePopup({ side: 'p1', text: '🛡️ 護盾擋傷!' });
-          window.setTimeout(() => setDamagePopup(null), 600);
-        } else {
-          setP1Hp((prev) => Math.max(10, prev - 5));
-          setDamagePopup({ side: 'p1', text: '-5 HP' });
-          window.setTimeout(() => setDamagePopup(null), 500);
-        }
+      setP1Combo(0);
+      if (auraShieldLeft > 0) {
+        setAuraShieldLeft(0);
+        playClashParry();
+        setDamagePopup({ side: 'p1', text: '🛡️ 護盾擋傷!' });
+        window.setTimeout(() => setDamagePopup(null), 600);
+      } else {
+        setP1Hp((prev) => Math.max(10, prev - 5));
+        setDamagePopup({ side: 'p1', text: '-5 HP' });
+        window.setTimeout(() => setDamagePopup(null), 500);
       }
     },
     [
-      practiceMode,
       auraShieldLeft,
       slotMissCount,
       currentQuestion,
@@ -1027,64 +1020,52 @@ export default function App() {
       setFeedbackTip(tipMessage);
       markForReview(getReviewLabel(currentQuestion));
 
-      if (!practiceMode) {
-        if (auraShieldLeft > 0) {
-          playClashParry();
-          setAuraShieldLeft(0);
-          setP1Anim('clash');
-          setPoofFx({ label: 'SHIELD!', variant: 'clash' });
-          setDamagePopup({ side: 'p1', text: '🛡️ 護盾擋傷!' });
-          window.setTimeout(() => {
-            setBoardShake(false);
-            setP1Anim('idle');
-            setPoofFx(null);
-            setDamagePopup(null);
-            setIsAnimating(false);
-            speakWord(replayAudioText);
-          }, 620);
-          return;
-        }
-        playWrongBoing();
-        const dmg = 10;
-        const nextP1Hp = Math.max(0, p1Hp - dmg);
-        setBotAnim('dash');
-        setP1Anim('hit');
-        setStageShake('light');
-        setProjectile({ dir: 'left', icon: botHero.attackIcon });
-        setPoofFx({ label: 'OOPS!', variant: 'normal' });
-        setDamagePopup({ side: 'p1', text: `-${dmg} HP` });
-        setP1Hp(nextP1Hp);
-
+      if (auraShieldLeft > 0) {
+        playClashParry();
+        setAuraShieldLeft(0);
+        setP1Anim('clash');
+        setPoofFx({ label: 'SHIELD!', variant: 'clash' });
+        setDamagePopup({ side: 'p1', text: '🛡️ 護盾擋傷!' });
         window.setTimeout(() => {
           setBoardShake(false);
-          setBotAnim('idle');
           setP1Anim('idle');
-          setStageShake('none');
-          setProjectile(null);
           setPoofFx(null);
           setDamagePopup(null);
           setIsAnimating(false);
-          if (nextP1Hp <= 0) {
-            setBattleOver('lose');
-          } else {
-            speakWord(replayAudioText);
-          }
-        }, 620);
-      } else {
-        playWrongBoing();
-        setPoofFx({ label: 'TRY AGAIN!', variant: 'normal' });
-        window.setTimeout(() => {
-          setBoardShake(false);
-          setPoofFx(null);
-          setIsAnimating(false);
           speakWord(replayAudioText);
-        }, 520);
+        }, 620);
+        return;
       }
+      playWrongBoing();
+      const dmg = 10;
+      const nextP1Hp = Math.max(0, p1Hp - dmg);
+      setBotAnim('dash');
+      setP1Anim('hit');
+      setStageShake('light');
+      setProjectile({ dir: 'left', icon: botHero.attackIcon });
+      setPoofFx({ label: 'OOPS!', variant: 'normal' });
+      setDamagePopup({ side: 'p1', text: `-${dmg} HP` });
+      setP1Hp(nextP1Hp);
+
+      window.setTimeout(() => {
+        setBoardShake(false);
+        setBotAnim('idle');
+        setP1Anim('idle');
+        setStageShake('none');
+        setProjectile(null);
+        setPoofFx(null);
+        setDamagePopup(null);
+        setIsAnimating(false);
+        if (nextP1Hp <= 0) {
+          setBattleOver('lose');
+        } else {
+          speakWord(replayAudioText);
+        }
+      }, 620);
     },
     [
       isAnimating,
       battleOver,
-      practiceMode,
       auraShieldLeft,
       p1Hp,
       botHero.attackIcon,
@@ -1397,7 +1378,7 @@ export default function App() {
   };
 
   const draftCount = useMemo(() => parseDraftWords(wordDraft).length, [wordDraft]);
-  const botWarning = !practiceMode && botCharge >= 76 && !battleOver;
+  const botWarning = botCharge >= 76 && !battleOver;
 
   const nextStageAfterCurrent: GameMode | null =
     gameMode === 'partA'
@@ -1485,55 +1466,6 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div
-                role="radiogroup"
-                aria-label="遊戲模式切換"
-                className="h-10 p-1 rounded-xl bg-[#07152E]/95 border border-[#38BDF8]/45 flex items-center gap-1 shadow-inner"
-              >
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={practiceMode}
-                  onClick={() => {
-                    if (practiceMode) return;
-                    playClick();
-                    setPracticeMode(true);
-                    setBotCharge(0);
-                    botChargeRef.current = 0;
-                  }}
-                  className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                    practiceMode
-                      ? 'bg-gradient-to-b from-[#10B981] to-[#059669] text-white shadow-[0_0_12px_rgba(16,185,129,0.5)]'
-                      : 'text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  <span>🌿</span>
-                  <span className="hidden sm:inline">輕鬆練習</span>
-                  <span className="sm:hidden">練習</span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={!practiceMode}
-                  onClick={() => {
-                    if (!practiceMode) return;
-                    playClick();
-                    setPracticeMode(false);
-                    setBotCharge(0);
-                    botChargeRef.current = 0;
-                  }}
-                  className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                    !practiceMode
-                      ? 'bg-gradient-to-b from-[#F97316] to-[#EA580C] text-white shadow-[0_0_12px_rgba(249,115,22,0.55)]'
-                      : 'text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  <span>🔥</span>
-                  <span className="hidden sm:inline">限時挑戰</span>
-                  <span className="sm:hidden">限時</span>
-                </button>
-              </div>
-
               <button
                 type="button"
                 onClick={toggleMute}
@@ -1708,49 +1640,8 @@ export default function App() {
                         </div>
                       )}
 
-                      {/* Clean Two-Option Mode Selector + Primary Glossy Gold BATTLE Button */}
-                      <div className="mt-3.5 flex flex-col items-center gap-3">
-                        <div
-                          role="radiogroup"
-                          aria-label="選擇對戰模式"
-                          className="w-full max-w-[260px] p-1 rounded-2xl bg-[#07152E]/95 border border-[#38BDF8]/45 grid grid-cols-2 gap-1.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.45)]"
-                        >
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={practiceMode}
-                            onClick={() => {
-                              if (practiceMode) return;
-                              playClick();
-                              setPracticeMode(true);
-                            }}
-                            className={`py-2 px-2 rounded-xl border text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 ${
-                              practiceMode
-                                ? 'bg-gradient-to-b from-[#10B981] to-[#059669] border-[#6EE7B7] text-white shadow-[0_0_16px_rgba(16,185,129,0.5)]'
-                                : 'bg-transparent border-transparent text-[#94A3B8] hover:text-white hover:bg-white/5'
-                            }`}
-                          >
-                            🌿 輕鬆練習
-                          </button>
-
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={!practiceMode}
-                            onClick={() => {
-                              if (!practiceMode) return;
-                              playClick();
-                              setPracticeMode(false);
-                            }}
-                            className={`py-2 px-2 rounded-xl border text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 ${
-                              !practiceMode
-                                ? 'bg-gradient-to-b from-[#F97316] to-[#EA580C] border-[#FDBA74] text-white shadow-[0_0_16px_rgba(249,115,22,0.55)]'
-                                : 'bg-transparent border-transparent text-[#94A3B8] hover:text-white hover:bg-white/5'
-                            }`}
-                          >
-                            🔥 限時挑戰
-                          </button>
-                        </div>
+                      {/* Primary Glossy Gold BATTLE Button */}
+                      <div className="mt-4 flex flex-col items-center">
 
                         <button
                           type="button"
@@ -1946,7 +1837,7 @@ export default function App() {
                       {selectedHero.name}
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
-                      {auraShieldLeft > 0 && !practiceMode && (
+                      {auraShieldLeft > 0 && (
                         <span className="px-1.5 py-0.5 rounded-md bg-[#FB923C]/25 border border-[#FB923C]/80 text-[#FED7AA] text-[10px] font-bold">
                           🛡️ 護盾
                         </span>
@@ -1976,18 +1867,18 @@ export default function App() {
                 </div>
               </div>
 
-              {/* CENTER: NEON VS / COUNTDOWN PLAQUE */}
+              {/* CENTER: NEON COUNTDOWN PLAQUE */}
               <div className="flex flex-col items-center justify-center px-1">
                 <div
                   className={`px-3.5 py-1.5 rounded-xl border-2 font-arcade font-bold text-base sm:text-lg tracking-wider tabular-nums ${
-                    !practiceMode && timeLeft <= 10
+                    timeLeft <= 10
                       ? 'bg-[#7F1D1D]/85 border-[#F87171] text-[#FECACA] animate-pulse shadow-[0_0_16px_rgba(248,113,113,0.6)]'
                       : isBossStage
                       ? 'bg-[#3B0764]/85 border-[#C084FC] text-[#E9D5FF] shadow-[0_0_16px_rgba(192,132,252,0.5)]'
                       : 'bg-[#0B1F42]/90 border-[#38BDF8]/75 text-[#7DD3FC] shadow-[0_0_16px_rgba(56,189,248,0.4)]'
                   }`}
                 >
-                  {practiceMode ? 'VS' : `⏱ ${timeLeft}`}
+                  ⏱ {timeLeft}
                 </div>
               </div>
 
@@ -2031,17 +1922,15 @@ export default function App() {
                       {botHp} / {botMaxHp}
                     </span>
                   </div>
-                  {!practiceMode && (
-                    <div className="mt-1 h-1.5 rounded-full bg-[#07152E] overflow-hidden flex justify-end">
-                      <div
-                        className="h-full rounded-full transition-all duration-150"
-                        style={{
-                          width: `${Math.min(100, botCharge)}%`,
-                          background: botWarning ? '#FB7185' : '#F472B6',
-                        }}
-                      />
-                    </div>
-                  )}
+                  <div className="mt-1 h-1.5 rounded-full bg-[#07152E] overflow-hidden flex justify-end">
+                    <div
+                      className="h-full rounded-full transition-all duration-150"
+                      style={{
+                        width: `${Math.min(100, botCharge)}%`,
+                        background: botWarning ? '#FB7185' : '#F472B6',
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             </section>

@@ -81,7 +81,7 @@ export const HERO_GEARS: HeroGearConfig[] = [
     emoji: '🪽',
     unlockHint: '贏得 3 場解鎖',
     skillShort: '⏳ 敵減速',
-    skillDesc: '限時模式對手集氣變慢 25%',
+    skillDesc: '對手集氣反擊變慢 25%',
     neonBorder: '#E879F9',
     neonGlow: 'rgba(232, 121, 249, 0.55)',
     slotBg: 'radial-gradient(circle at 50% 45%, rgba(232, 121, 249, 0.24) 0%, rgba(20, 14, 52, 0.94) 76%)',
