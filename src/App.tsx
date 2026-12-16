@@ -90,12 +90,12 @@ const HERO_PORTRAIT_GLOW: Record<string, string> = {
   boss: 'radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.45) 0%, rgba(30, 14, 66, 0.94) 76%)',
 };
 
-const STAGE_PILL_TEXT: Record<GameMode, { code: string; zh: string; badge: string }> = {
-  partA: { code: 'Part A', zh: '拼字', badge: '20%' },
-  partB: { code: 'Part B', zh: '聽力', badge: '20%' },
-  partC: { code: 'Part C', zh: '問答', badge: '40%' },
-  partD: { code: 'Part D', zh: '選擇', badge: '20%' },
-  boss: { code: 'BOSS', zh: '全卷', badge: '19題' },
+const STAGE_DISPLAY_TITLE: Record<GameMode, string> = {
+  partA: 'SPELLING',
+  partB: 'LISTENING',
+  partC: 'Q & A',
+  partD: 'QUIZ',
+  boss: 'BOSS',
 };
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -298,24 +298,24 @@ function shuffleArray<T>(items: T[]): T[] {
 
 function buildDeckForMode(mode: GameMode, wordList: WordItem[]): BattleQuestion[] {
   const activeWords = wordList.length > 0 ? wordList : DEFAULT_WORDS;
-  const partA: BattleQuestion[] = activeWords.map((item, idx) => ({
+  const partA: BattleQuestion[] = activeWords.map((item) => ({
     kind: 'partA',
-    partLabel: `Part A 拼字 · 第 ${idx + 1} 題`,
+    partLabel: 'SPELLING',
     item,
   }));
   const partB: BattleQuestion[] = WEEK16_PART_B_LISTEN.map((item) => ({
     kind: 'partB',
-    partLabel: `Part B 聽力 · 第 ${item.number} 題`,
+    partLabel: 'LISTENING',
     item,
   }));
   const partC: BattleQuestion[] = WEEK16_PART_C_QA.map((item) => ({
     kind: 'partC',
-    partLabel: `Part C 問答 · 第 ${item.number} 題`,
+    partLabel: 'Q & A',
     item,
   }));
   const partD: BattleQuestion[] = WEEK16_PART_D_MC.map((item) => ({
     kind: 'partD',
-    partLabel: `Part D 選擇 · 第 ${item.number} 題`,
+    partLabel: 'QUIZ',
     item,
   }));
 
@@ -381,7 +381,7 @@ export default function App() {
   // Active Question State
   const [currentQuestion, setCurrentQuestion] = useState<BattleQuestion>(() => ({
     kind: 'partA',
-    partLabel: 'Part A 拼字 · 第 1 題',
+    partLabel: 'SPELLING',
     item: DEFAULT_WORDS[0],
   }));
 
@@ -766,7 +766,7 @@ export default function App() {
       setStageShake('light');
       setPoofFx({ label: 'SHIELD!', variant: 'clash' });
       setMoveCallout({
-        text: '🛡️ 傳說光環護盾抵擋攻擊！',
+        text: '🔥 超級烈焰護盾抵擋攻擊！',
         tone: 'blue',
       });
       setDamagePopup({ side: 'p1', text: '🛡️ BLOCKED!' });
@@ -1472,8 +1472,10 @@ export default function App() {
                 <ArrowLeft className="w-5 h-5" />
               </button>
 
-              <div className="px-3.5 py-1.5 rounded-xl bg-[#0B1F42]/85 border border-[#38BDF8]/45 flex items-center gap-2 text-xs sm:text-sm font-bold text-[#E0F2FE] truncate">
-                <span className="truncate">{currentQuestion.partLabel}</span>
+              <div className="px-3.5 py-1.5 rounded-xl bg-[#0B1F42]/85 border border-[#38BDF8]/45 flex items-center gap-2 text-sm sm:text-base font-bold text-[#E0F2FE] truncate">
+                <span className="font-arcade tracking-wider truncate">
+                  {isBossStage ? `👑 BOSS · ${currentQuestion.partLabel}` : currentQuestion.partLabel}
+                </span>
                 {!battleOver && (
                   <span className="px-2 py-0.5 rounded-md bg-[#38BDF8]/20 border border-[#38BDF8]/50 text-[#7DD3FC] text-xs font-black tabular-nums shrink-0 font-arcade">
                     {Math.min(correctCount + 1, totalRoundQuestions)} / {totalRoundQuestions}
@@ -1578,11 +1580,12 @@ export default function App() {
                           </div>
                         )}
 
-                        <div className={`my-0.5 ${isSelected ? 'scale-105' : 'group-hover:scale-105'} transition-transform`}>
+                        <div className={`mt-2 mb-0.5 ${isSelected ? 'scale-105' : 'group-hover:scale-105'} transition-transform`}>
                           <HeroWithGear
                             id={hero.id}
                             gear={isSelected ? activeGear : []}
-                            className="w-22 h-22 sm:w-24 sm:h-24 drop-shadow-[0_6px_12px_rgba(2,6,23,0.65)]"
+                            compact
+                            className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_8px_14px_rgba(2,6,23,0.72)]"
                           />
                         </div>
 
@@ -1669,7 +1672,7 @@ export default function App() {
                             <HeroWithGear
                               id={selectedHero.id}
                               gear={activeGear}
-                              className="w-40 h-40 sm:w-48 sm:h-48 drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]"
+                              className="w-44 h-44 sm:w-52 sm:h-52 drop-shadow-[0_16px_26px_rgba(0,0,0,0.72)]"
                             />
                           </div>
                         </div>
@@ -1836,12 +1839,12 @@ export default function App() {
               </section>
             </div>
 
-            {/* BOTTOM FULL-WIDTH 5-STAGE CONNECTED NEON PROGRESS TRACK */}
-            <section className="w-full pt-4">
+            {/* BOTTOM FULL-WIDTH 5-STAGE CONNECTED NEON PROGRESS TRACK (VERSION 2: GIANT ARCHED STARS + EXTRA-LARGE ENGLISH ARCADE TITLES) */}
+            <section className="w-full pt-5">
               <div className="relative">
                 {/* Glowing Horizontal Neon Connector Beam across all 5 nodes */}
                 <div
-                  className="hidden sm:block absolute left-[8%] right-[8%] top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#22D3EE] to-[#C084FC] shadow-[0_0_16px_rgba(56,189,248,0.8)] pointer-events-none"
+                  className="hidden sm:block absolute left-[8%] right-[8%] top-[56%] -translate-y-1/2 h-1.5 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#22D3EE] to-[#C084FC] shadow-[0_0_18px_rgba(56,189,248,0.85)] pointer-events-none"
                   aria-hidden="true"
                 />
 
@@ -1849,57 +1852,64 @@ export default function App() {
                   {STAGE_LIST.map((st) => {
                     const isSelected = gameMode === st.id;
                     const isBoss = st.id === 'boss';
+                    const isWideWord = st.id === 'partB';
                     const stars = progress.stageStars[st.id] || 0;
-                    const txt = STAGE_PILL_TEXT[st.id];
+                    const stageTitle = STAGE_DISPLAY_TITLE[st.id];
                     return (
                       <button
                         key={st.id}
                         type="button"
                         onClick={() => switchMode(st.id)}
-                        className={`relative pt-4 pb-3 px-2.5 rounded-2xl border-2 flex flex-col items-center justify-center transition-all duration-200 cursor-pointer ${
+                        className={`group relative pt-6 pb-3.5 px-2 rounded-2xl border-2 flex flex-col items-center justify-end transition-all duration-200 cursor-pointer ${
                           isBoss ? 'col-span-2 sm:col-span-1' : ''
                         } ${
                           isSelected
                             ? isBoss
-                              ? 'bg-gradient-to-b from-[#5B21B6]/95 to-[#2E1065]/95 border-[#D8B4FE] text-white shadow-[0_0_24px_rgba(192,132,252,0.75)] -translate-y-1 scale-[1.03]'
-                              : 'bg-gradient-to-b from-[#0369A1]/95 to-[#082F49]/95 border-[#7DD3FC] text-white shadow-[0_0_24px_rgba(56,189,248,0.75)] -translate-y-1 scale-[1.03]'
+                              ? 'bg-gradient-to-b from-[#6D28D9]/95 to-[#2E1065]/95 border-[#E9D5FF] text-white shadow-[0_0_28px_rgba(192,132,252,0.82)] -translate-y-1 scale-[1.03]'
+                              : 'bg-gradient-to-b from-[#0284C7]/95 to-[#082F49]/95 border-[#BAE6FD] text-white shadow-[0_0_28px_rgba(56,189,248,0.82)] -translate-y-1 scale-[1.03]'
                             : isBoss
-                            ? 'bg-[#170A33]/92 border-[#A855F7]/55 text-[#E9D5FF] hover:border-[#D8B4FE] hover:-translate-y-0.5'
-                            : 'bg-[#071A38]/92 border-[#38BDF8]/55 text-[#BAE6FD] hover:border-[#7DD3FC] hover:-translate-y-0.5'
+                            ? 'bg-[#170A33]/92 border-[#A855F7]/65 text-[#F3E8FF] hover:border-[#D8B4FE] hover:-translate-y-0.5'
+                            : 'bg-[#071A38]/92 border-[#38BDF8]/60 text-[#E0F2FE] hover:border-[#7DD3FC] hover:-translate-y-0.5'
                         }`}
                       >
-                        {/* 3 Golden Stars Perched on Top Edge */}
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#061228] border border-[#38BDF8]/40 shadow">
-                          {[0, 1, 2].map((i) => (
-                            <StarIcon
-                              key={i}
-                              filled={i < stars}
-                              className={`w-4 h-4 ${
-                                i < stars
-                                  ? 'drop-shadow-[0_0_6px_rgba(250,204,21,0.8)]'
-                                  : 'opacity-25'
-                              }`}
-                            />
-                          ))}
+                        {/* Giant Arched 3 Golden Stars Perched Across the Upper Edge */}
+                        <div className="absolute -top-5 left-1/2 -translate-x-1/2 flex items-end justify-center gap-0.5 pointer-events-none">
+                          {[0, 1, 2].map((i) => {
+                            const isCenter = i === 1;
+                            const earned = i < stars;
+                            return (
+                              <StarIcon
+                                key={i}
+                                filled={earned}
+                                className={`${
+                                  isCenter
+                                    ? 'w-10 h-10 sm:w-11 sm:h-11 -translate-y-1.5 z-10'
+                                    : 'w-8 h-8 sm:w-9 sm:h-9'
+                                } transition-transform duration-200 ${
+                                  earned
+                                    ? 'drop-shadow-[0_0_12px_rgba(250,204,21,0.9)]'
+                                    : 'opacity-45 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]'
+                                }`}
+                              />
+                            );
+                          })}
                         </div>
 
-                        <span className="font-arcade text-base sm:text-lg tracking-wider leading-tight party-label-stroke">
-                          {isBoss ? '👑 BOSS' : txt.code}
+                        {/* Extra-Large Bold Arcade English Title */}
+                        <span
+                          className={`mt-2 font-arcade tracking-wider leading-none whitespace-nowrap party-label-stroke flex items-center justify-center gap-1 ${
+                            isWideWord
+                              ? 'text-2xl sm:text-[19px] md:text-[23px] lg:text-[26px]'
+                              : 'text-2xl sm:text-[22px] md:text-[26px] lg:text-[31px]'
+                          } ${isSelected ? 'text-[#FFFBEB]' : 'text-white'}`}
+                        >
+                          {isBoss && (
+                            <span className="text-xl sm:text-2xl leading-none -mt-0.5" aria-hidden="true">
+                              👑
+                            </span>
+                          )}
+                          <span>{stageTitle}</span>
                         </span>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-sm sm:text-base font-bold leading-tight text-white">
-                            {txt.zh}
-                          </span>
-                          <span
-                            className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-                              isSelected
-                                ? 'bg-white/20 text-[#FEF08A]'
-                                : 'bg-[#0F274D] text-[#7DD3FC]'
-                            }`}
-                          >
-                            {txt.badge}
-                          </span>
-                        </div>
                       </button>
                     );
                   })}

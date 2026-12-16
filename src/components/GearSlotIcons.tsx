@@ -47,24 +47,49 @@ export const GearSlotSvg: React.FC<{ id: GearId; className?: string }> = ({
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
           <defs>
-            <linearGradient id="gearLensGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#38BDF8" />
-              <stop offset="45%" stopColor="#1E3A8A" />
-              <stop offset="100%" stopColor="#0F172A" />
+            <linearGradient id="gearStarSpirit" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#A7F3D0" />
+              <stop offset="55%" stopColor="#34D399" />
+              <stop offset="100%" stopColor="#38BDF8" />
             </linearGradient>
           </defs>
+          {/* Glowing Cyan Orbit Ring */}
+          <ellipse
+            cx="32"
+            cy="34"
+            rx="26"
+            ry="11"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="3.2"
+            transform="rotate(-20 32 34)"
+            opacity="0.9"
+          />
+          <ellipse
+            cx="32"
+            cy="34"
+            rx="26"
+            ry="11"
+            fill="none"
+            stroke="#E0F2FE"
+            strokeWidth="1.2"
+            transform="rotate(-20 32 34)"
+          />
+          {/* Cute Smiling Star Spirit */}
           <path
-            d="M6 25 Q6 21 11 21 L26 21 Q29 21 30 25 L34 25 Q35 21 38 21 L53 21 Q58 21 58 25 L56 38 Q54 45 45 45 Q36 45 34 36 L30 36 Q28 45 19 45 Q10 45 8 38 Z"
-            fill="url(#gearLensGrad)"
-            stroke="#BAE6FD"
-            strokeWidth="3"
+            d="M32 12 L37.8 23.6 L50.6 25.4 L41.3 34.4 L43.5 47.2 L32 41.1 L20.5 47.2 L22.7 34.4 L13.4 25.4 L26.2 23.6 Z"
+            fill="url(#gearStarSpirit)"
+            stroke="#E0F2FE"
+            strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          {/* Cool diagonal lens glints */}
-          <path d="M13 26 L20 26 L14 39 L10 39 Z" fill="#FFFFFF" opacity="0.55" />
-          <path d="M40 26 L47 26 L41 39 L37 39 Z" fill="#FFFFFF" opacity="0.55" />
-          {/* Spark star */}
-          <path d="M52 14 L54 18 L58 20 L54 22 L52 26 L50 22 L46 20 L50 18 Z" fill="#FDE047" />
+          {/* Cute Spirit Face */}
+          <circle cx="27.5" cy="31" r="2.2" fill="#0F172A" />
+          <circle cx="36.5" cy="31" r="2.2" fill="#0F172A" />
+          <path d="M29.5 35 Q32 37.5 34.5 35" fill="none" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" />
+          {/* Tiny Sparkles */}
+          <circle cx="12" cy="18" r="2.4" fill="#FEF08A" />
+          <circle cx="53" cy="17" r="2" fill="#7DD3FC" />
         </svg>
       );
 
@@ -101,30 +126,13 @@ export const GearSlotSvg: React.FC<{ id: GearId; className?: string }> = ({
 
     case 'aura':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <defs>
-            <linearGradient id="gearFlameOuter" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FDE047" />
-              <stop offset="45%" stopColor="#FB923C" />
-              <stop offset="100%" stopColor="#EF4444" />
-            </linearGradient>
-            <linearGradient id="gearFlameInner" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#FDE047" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M33 7 C38 18 51 24 51 38 C51 49 43 56 32 56 C21 56 13 49 13 38 C13 28 19 23 23 18 C23 24 26 26 27 26 C26 17 29 12 33 7 Z"
-            fill="url(#gearFlameOuter)"
-            stroke="#450A0A"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M32 27 C36 33 41 37 41 44 C41 50 37 53 32 53 C27 53 23 50 23 44 C23 39 27 35 32 27 Z"
-            fill="url(#gearFlameInner)"
-          />
-        </svg>
+        <img
+          src={`${import.meta.env.BASE_URL}assets/fx/super_flame_aura.png`}
+          alt="超級烈焰"
+          referrerPolicy="no-referrer"
+          draggable={false}
+          className={`${className} object-contain scale-125 mix-blend-screen select-none pointer-events-none`}
+        />
       );
   }
 };

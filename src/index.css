@@ -313,8 +313,58 @@
 }
 
 @keyframes auraPulse {
-  0%, 100% { transform: scale(0.95); opacity: 0.72; }
-  50% { transform: scale(1.06); opacity: 1; }
+  0%, 100% { transform: scale(0.96); opacity: 0.78; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes gearFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes spiritBob {
+  0%, 100% { transform: translate(0px, 0px) rotate(-4deg); }
+  50% { transform: translate(3px, -7px) rotate(5deg); }
+}
+
+@keyframes emberRise {
+  0% { transform: translateY(8px); opacity: 0.45; }
+  50% { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(-16px); opacity: 0.25; }
+}
+
+@keyframes ssjBlaze {
+  0%, 100% {
+    transform: scaleX(0.99) scaleY(0.97);
+    filter: brightness(1.04) saturate(1.08);
+  }
+  25% {
+    transform: scaleX(1.03) scaleY(1.05);
+    filter: brightness(1.22) saturate(1.18);
+  }
+  50% {
+    transform: scaleX(0.98) scaleY(1.01);
+    filter: brightness(1.1) saturate(1.1);
+  }
+  75% {
+    transform: scaleX(1.02) scaleY(1.07);
+    filter: brightness(1.26) saturate(1.2);
+  }
+}
+
+@keyframes ssjBlazeAlt {
+  0%, 100% {
+    transform: scaleX(-1.02) scaleY(1.04);
+    opacity: 0.52;
+  }
+  33% {
+    transform: scaleX(-0.97) scaleY(0.96);
+    opacity: 0.72;
+  }
+  66% {
+    transform: scaleX(-1.04) scaleY(1.08);
+    opacity: 0.44;
+  }
 }
 
 .anim-rescue-glow {
@@ -326,9 +376,33 @@
 .anim-aura-pulse {
   animation: auraPulse 1.8s ease-in-out infinite;
 }
+.anim-gear-float {
+  animation: gearFloat 2.2s ease-in-out infinite;
+}
+.anim-spirit-bob {
+  animation: spiritBob 2.6s ease-in-out infinite;
+}
+.anim-ember-rise {
+  animation: emberRise 2.4s ease-in-out infinite;
+}
+.anim-ssj-blaze {
+  animation: ssjBlaze 0.75s ease-in-out infinite;
+}
+.anim-ssj-blaze-alt {
+  animation: ssjBlazeAlt 0.58s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-idle, .anim-idle-delay, .anim-cloud, .anim-rescue-glow, .anim-aura-pulse {
+  .anim-idle,
+  .anim-idle-delay,
+  .anim-cloud,
+  .anim-rescue-glow,
+  .anim-aura-pulse,
+  .anim-gear-float,
+  .anim-spirit-bob,
+  .anim-ember-rise,
+  .anim-ssj-blaze,
+  .anim-ssj-blaze-alt {
     animation: none;
   }
 }

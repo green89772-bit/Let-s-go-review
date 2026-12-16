@@ -55,7 +55,7 @@ export interface HeroGearConfig {
 export const HERO_GEARS: HeroGearConfig[] = [
   {
     id: 'crown',
-    name: '黃金皇冠',
+    name: '光影皇冠',
     emoji: '👑',
     unlockHint: '贏得 1 場解鎖',
     skillShort: '⚔️ 攻擊+20%',
@@ -66,8 +66,8 @@ export const HERO_GEARS: HeroGearConfig[] = [
   },
   {
     id: 'shades',
-    name: '酷炫墨鏡',
-    emoji: '🕶️',
+    name: '智慧星精靈',
+    emoji: '🌟',
     unlockHint: '贏得 2 場解鎖',
     skillShort: '💡 提示+1',
     skillDesc: '每題多送 1 次提示與偷看',
@@ -77,7 +77,7 @@ export const HERO_GEARS: HeroGearConfig[] = [
   },
   {
     id: 'wings',
-    name: '彩虹翅膀',
+    name: '彩虹光翼',
     emoji: '🪽',
     unlockHint: '贏得 3 場解鎖',
     skillShort: '⏳ 敵減速',
@@ -88,14 +88,14 @@ export const HERO_GEARS: HeroGearConfig[] = [
   },
   {
     id: 'aura',
-    name: '傳說光環',
+    name: '超級烈焰',
     emoji: '🔥',
     unlockHint: '打敗大魔王解鎖',
     skillShort: '🛡️ 護盾×1',
     skillDesc: '每場抵擋第 1 次失誤扣血',
-    neonBorder: '#FB923C',
-    neonGlow: 'rgba(251, 146, 60, 0.6)',
-    slotBg: 'radial-gradient(circle at 50% 45%, rgba(251, 146, 60, 0.26) 0%, rgba(36, 14, 24, 0.94) 76%)',
+    neonBorder: '#FACC15',
+    neonGlow: 'rgba(250, 204, 21, 0.7)',
+    slotBg: 'radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.28) 0%, rgba(36, 14, 10, 0.94) 76%)',
   },
 ];
 
@@ -109,11 +109,11 @@ export interface StageMeta {
 }
 
 export const STAGE_LIST: StageMeta[] = [
-  { id: 'partA', step: 1, shortLabel: 'Part A 拼字', label: '✏️ Part A 拼字', emoji: '✏️', subtitle: '考卷填空 (20%)' },
-  { id: 'partB', step: 2, shortLabel: 'Part B 聽力', label: '🎧 Part B 聽力', emoji: '🎧', subtitle: 'Listen & Circle (20%)' },
-  { id: 'partC', step: 3, shortLabel: 'Part C 問答', label: '💬 Part C 問答', emoji: '💬', subtitle: '看圖造句 (40%)' },
-  { id: 'partD', step: 4, shortLabel: 'Part D 選擇', label: '📝 Part D 選擇', emoji: '📝', subtitle: '文法四選一 (20%)' },
-  { id: 'boss', step: 5, shortLabel: '👑 全卷魔王', label: '👑 全卷總決戰', emoji: '👑', subtitle: 'A~D 19題模擬考' },
+  { id: 'partA', step: 1, shortLabel: 'SPELLING', label: 'SPELLING', emoji: '✏️', subtitle: '' },
+  { id: 'partB', step: 2, shortLabel: 'LISTENING', label: 'LISTENING', emoji: '🎧', subtitle: '' },
+  { id: 'partC', step: 3, shortLabel: 'Q & A', label: 'Q & A', emoji: '💬', subtitle: '' },
+  { id: 'partD', step: 4, shortLabel: 'QUIZ', label: 'QUIZ', emoji: '📝', subtitle: '' },
+  { id: 'boss', step: 5, shortLabel: '👑 BOSS', label: '👑 BOSS', emoji: '👑', subtitle: '' },
 ];
 
 export interface HeroProgress {
